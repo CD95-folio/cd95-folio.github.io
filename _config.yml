@@ -1,1 +1,1 @@
-exclude: [README.md, docs-privati, apps-script, build.py]
+exclude: [README.md, docs-privati]

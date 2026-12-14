@@ -1,11 +1,14 @@
 # MAPPA TECNICA E PIPELINE
 
-## Moduli
-index.html struttura; style.css stile; data.js testi, link, endpoint; app.js logica e animazioni (GSAP, ScrollTrigger, Lenis, marked in assets/vendor).
-## Script Google (una volta)
-1. script.google.com, nuovo progetto, incolla apps-script/Code.gs.
-2. Impostazioni: fuso Europe/Rome. Servizi: aggiungi Google Calendar API.
-3. Distribuisci > App web: esegui come te, accesso Chiunque; autorizza.
-4. Copia l’URL /exec in endpoint in data.js.
+## Stack e moduli
+- Build: Vite + TypeScript (`package.json`, `tsconfig.json`, `vite.config.ts` con `base: '/'`).
+- Sorgenti: `src/main.ts`, `src/types.ts`, `src/data/site.ts`, `src/styles/main.css`, `src/modules/` (`lang.ts`, `contact.ts`, `docs.ts`, `portrait.ts`, `motion.ts`, `transitions.ts`).
+- Asset statici pubblici: `public/favicon.svg`, `public/assets/` (`ritratto.webp`, `archivo.woff2`, `og.jpg`, `mip.svg`, `mip-lockup.svg`, `wf.ico`).
+
+## Funzioni principali
+- Ritratto: WebGL (`ogl`) con trasparenza premoltiplicata, luce interattiva e messa a fuoco, con fallback `<img>` e pausa fuori schermo.
+- Documenti: `pdfjs-dist` caricato solo all'apertura del pannello per leggere i PDF da `raw.githubusercontent.com`; `marked` + `DOMPurify` per i `.md`.
+- Contatti: composizione email locale (`mailto:` + copia indirizzo, zero API personali) e calendario ufficiale Google Appointment Schedule caricato solo all'apertura della scheda dedicata.
+
 ## Deploy
-Carica i file nella radice di cd95-folio.github.io (Pages da ramo). _config.yml esclude documenti e script dal sito.
+GitHub Actions (`.github/workflows/deploy.yml`): esegue `npm ci` e `npm run build`, poi pubblica esclusivamente `dist/` su GitHub Pages. `docs-privati/` non entra in `dist/`.

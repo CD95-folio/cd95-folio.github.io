@@ -16,7 +16,7 @@ Pagina personale su https://cd95-folio.github.io/ (GitHub Pages gratuito), livel
 - Informativa: foto modificata con AI da scatti originali; sito realizzato con strumenti AI su informazioni reali.
 
 ## 3. Dati
-- Email: daniele.celestino.95@gmail.com. LinkedIn: https://www.linkedin.com/in/daniele-celestino-665a5a416
+- Email: daniele.celestino.1995@gmail.com. LinkedIn: https://www.linkedin.com/in/daniele-celestino-665a5a416
 - Prenotazione Google: https://calendar.app.google/MXSQZmf9hXD7bAKeA
 - Regole: lun-ven 9-18, 1 ora, margine 30 minuti, massimo 4 al giorno, preavviso 12 ore, 60 giorni, videocall.
 - Colori: #151925, #3157D5, #C3D2EE, #A69D93, #E9E7E4. Carattere: Archivo variabile.

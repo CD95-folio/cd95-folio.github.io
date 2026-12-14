@@ -1,32 +1,188 @@
-<!doctype html><html lang="it"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Daniele Celestino</title>
-<meta name="description" content="Professionista amministrativo orientato a informatica e processo. Progetti, contatti e prenotazione di una call.">
-<meta name="theme-color" content="#A69D93"><link rel="canonical" href="https://cd95-folio.github.io/">
-<meta property="og:type" content="website"><meta property="og:title" content="Daniele Celestino">
-<meta property="og:description" content="Professionista amministrativo orientato a informatica e processo.">
-<meta property="og:image" content="https://cd95-folio.github.io/assets/og.jpg">
-<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="style.css"></head><body>
-<header><nav><a href="#contatti" data-t="contact"></a><a href="#profilo" data-t="profile"></a><a href="#progetti" data-t="projects"></a></nav>
-<div class="lang"><button data-lang="it" lang="it">IT</button><button data-lang="en" lang="en">EN</button></div></header>
-<main>
-<section class="hero">
- <div class="stage"><h1><span>Daniele</span> <span>Celestino</span></h1><img class="me" src="assets/ritratto.webp" alt="Daniele Celestino" width="1024" height="1024"></div>
- <div class="copy"><div><h2 data-t="head"></h2><p data-t="sub"></p></div>
- <div class="actions"><a class="btn main" data-linkedin>LinkedIn</a><a class="btn" href="#contatti" data-t="end"></a></div></div>
-</section>
-<section class="end" id="contatti"><h2 data-t="end"></h2>
-<div class="tabs"><button data-tab="msg" data-t="msg" aria-pressed="true"></button><button data-tab="cal" data-t="book" aria-pressed="false"></button><a data-linkedin>LinkedIn</a></div>
-<form id="msg" class="pane"><input name="name" required data-p="name" autocomplete="name"><input name="email" type="email" required data-p="mailf" autocomplete="email"><input name="subject" required data-p="subj"><textarea name="message" rows="5" required data-p="body"></textarea><input name="web" class="trap" tabindex="-1" autocomplete="off"><button class="btn main" data-t="send"></button><output></output></form>
-<div id="cal2" class="pane" hidden><p data-t="note" id="note2"></p><h3 data-t="slots"></h3><div id="days" class="chips"></div><div id="times" class="chips"></div>
-<form id="bk" hidden><input name="name" required data-p="name" autocomplete="name"><input name="email" type="email" required data-p="mailf" autocomplete="email"><input name="subject" required data-p="subj"><input type="hidden" name="start"><input name="web" class="trap" tabindex="-1" autocomplete="off"><button class="btn main" data-t="confirm"></button><output></output></form>
-<button class="btn" data-book data-t="book" id="gfall"></button></div></section>
-<section class="areas" id="profilo"><h2 data-t="areas"></h2><div id="areas"></div></section>
-<section class="work" id="progetti"><h2 data-t="work"></h2><div id="projects"></div></section>
-</main>
-<footer><p data-t="ai"></p><p data-t="privacy"></p></footer>
-<dialog id="dlg"><div class="bar"><strong data-t="book"></strong><button class="btn" id="x" data-t="close"></button></div>
-<p id="note" data-t="note"></p><iframe id="cal" title="Google Calendar"></iframe><a id="newtab" target="_blank" rel="noopener" data-t="newtab"></a></dialog>
-<a class="fab btn main" href="#contatti" data-t="end"></a><aside id="drawer" aria-hidden="true"><button class="btn" id="dx" data-t="close"></button><div id="doc"></div></aside>
-<noscript><p><a href="mailto:daniele.celestino.95@gmail.com">Email</a> <a href="https://www.linkedin.com/in/daniele-celestino-665a5a416">LinkedIn</a></p></noscript>
-<script src="assets/vendor/gsap.min.js"></script><script src="assets/vendor/ScrollTrigger.min.js"></script><script src="assets/vendor/lenis.min.js"></script><script src="assets/vendor/marked.js"></script><script src="data.js"></script><script src="extra.js"></script><script src="app.js"></script></body></html>
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Daniele Celestino</title>
+    <meta
+      name="description"
+      content="Professionista amministrativo orientato a informatica e processo. Progetti, contatti e prenotazione di una call."
+    />
+    <meta name="theme-color" content="#A69D93" />
+    <link rel="canonical" href="https://cd95-folio.github.io/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Daniele Celestino" />
+    <meta
+      property="og:description"
+      content="Professionista amministrativo orientato a informatica e processo."
+    />
+    <meta property="og:image" content="https://cd95-folio.github.io/assets/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Daniele Celestino" />
+    <meta
+      name="twitter:description"
+      content="Professionista amministrativo orientato a informatica e processo."
+    />
+    <meta name="twitter:image" content="https://cd95-folio.github.io/assets/og.jpg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Daniele Celestino",
+        "url": "https://cd95-folio.github.io/",
+        "email": "mailto:daniele.celestino.1995@gmail.com",
+        "jobTitle": "Administrative Professional — IT, Process & Digital Support",
+        "sameAs": [
+          "https://www.linkedin.com/in/daniele-celestino-665a5a416",
+          "https://github.com/CD95-folio"
+        ],
+        "knowsAbout": [
+          "Microsoft Excel",
+          "SAP FI-CO",
+          "Payroll Administration",
+          "AutoCAD",
+          "Autodesk Inventor",
+          "Team Coordination & KPI Analysis",
+          "AI Model Evaluation"
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main" data-t="skip"></a>
+
+    <header>
+      <nav aria-label="Menu principale">
+        <a href="#contatti" data-t="contact"></a>
+        <a href="#profilo" data-t="profile"></a>
+        <a href="#progetti" data-t="projects"></a>
+      </nav>
+      <div class="lang">
+        <button type="button" data-lang="it" lang="it">IT</button>
+        <button type="button" data-lang="en" lang="en">EN</button>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="stage">
+          <h1><span>Daniele</span> <span>Celestino</span></h1>
+          <img
+            class="me"
+            src="/assets/ritratto.webp"
+            alt="Daniele Celestino"
+            width="1024"
+            height="1024"
+          />
+        </div>
+        <div class="copy">
+          <div>
+            <h2 data-t="head"></h2>
+            <p data-t="sub"></p>
+            <p class="availability" data-t="availabilityLine"></p>
+          </div>
+          <div class="actions">
+            <a class="btn main" data-linkedin target="_blank" rel="noopener">LinkedIn</a>
+            <a class="btn" href="#contatti" data-t="end"></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="end" id="contatti">
+        <h2 data-t="end"></h2>
+        <div class="tabs">
+          <button type="button" data-tab="msg" data-t="msg" aria-pressed="true"></button>
+          <button type="button" data-tab="cal" data-t="book" aria-pressed="false"></button>
+          <a data-linkedin target="_blank" rel="noopener">LinkedIn</a>
+        </div>
+
+        <form id="msg" class="pane">
+          <input name="name" required data-p="name" autocomplete="name" />
+          <input name="email" type="email" required data-p="mailf" autocomplete="email" />
+          <input name="subject" required data-p="subj" />
+          <textarea name="message" rows="5" required data-p="body"></textarea>
+          <input name="web" class="trap" tabindex="-1" autocomplete="off" />
+          <div class="msg-actions">
+            <button type="submit" class="btn main" data-t="send"></button>
+            <button type="button" class="btn" id="copy-email" data-t="copyEmail"></button>
+          </div>
+          <output role="status" aria-live="polite"></output>
+        </form>
+
+        <div id="cal2" class="pane" hidden>
+          <p class="cal-hint" data-t="calHint"></p>
+          <p class="cal-note" data-t="note" id="note2"></p>
+          <p id="cal-loading" class="cal-loading" data-t="calLoading" hidden></p>
+          <p id="cal-fallback-note" class="cal-fallback" data-t="calFallback" hidden></p>
+          <iframe
+            id="cal-inline"
+            class="cal-frame"
+            title="Google Calendar"
+            loading="lazy"
+          ></iframe>
+          <div class="cal-actions">
+            <a
+              id="newtab-inline"
+              class="btn main"
+              target="_blank"
+              rel="noopener"
+              data-t="newtab"
+            ></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="areas" id="profilo">
+        <div class="areas-stage">
+          <div class="areas-nav">
+            <h2 data-t="areas"></h2>
+            <div class="areas-tabs" id="areas-tabs" role="tablist"></div>
+          </div>
+          <div class="areas-panels" id="areas"></div>
+        </div>
+      </section>
+
+      <section class="work" id="progetti">
+        <h2 data-t="work"></h2>
+        <div id="projects"></div>
+      </section>
+    </main>
+
+    <footer>
+      <p class="footer-direct">
+        <button type="button" id="footer-copy-email" class="footer-email">
+          daniele.celestino.1995@gmail.com
+        </button>
+      </p>
+      <p data-t="ai"></p>
+      <p data-t="privacy"></p>
+    </footer>
+
+    <dialog id="dlg">
+      <div class="bar">
+        <strong data-t="book"></strong>
+        <button type="button" class="btn" id="x" data-t="close"></button>
+      </div>
+      <p id="note" data-t="note"></p>
+      <iframe id="cal" title="Google Calendar"></iframe>
+      <a id="newtab" target="_blank" rel="noopener" data-t="newtab"></a>
+    </dialog>
+
+    <a class="fab btn main" href="#contatti" data-t="end"></a>
+
+    <aside id="drawer" aria-hidden="true">
+      <button type="button" class="btn" id="dx" data-t="close"></button>
+      <div id="doc"></div>
+    </aside>
+
+    <noscript>
+      <p>
+        <a href="mailto:daniele.celestino.1995@gmail.com">Email</a>
+        <a href="https://www.linkedin.com/in/daniele-celestino-665a5a416">LinkedIn</a>
+      </p>
+    </noscript>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
