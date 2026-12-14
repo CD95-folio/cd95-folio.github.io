@@ -19,7 +19,11 @@ function flashCopied(btn: HTMLButtonElement, label: string, restoreText: string)
   btn.dataset.copyTimer = String(timer);
 }
 
-export function initContact(getLang: () => Lang): void {
+export interface ContactController {
+  activateTab: (targetTab: 'msg' | 'cal') => void;
+}
+
+export function initContact(getLang: () => Lang): ContactController {
   const tabButtons = document.querySelectorAll<HTMLButtonElement>('[data-tab]');
   const msgForm = document.getElementById('msg') as HTMLFormElement;
   const calPane = document.getElementById('cal2') as HTMLElement;
@@ -79,20 +83,24 @@ export function initContact(getLang: () => Lang): void {
     }
   };
 
+  const activateTab = (targetTab: 'msg' | 'cal') => {
+    withViewTransition(() => {
+      tabButtons.forEach((other) => {
+        other.setAttribute('aria-pressed', String(other.dataset.tab === targetTab));
+      });
+      msgForm.hidden = targetTab !== 'msg';
+      calPane.hidden = targetTab !== 'cal';
+    });
+    if (targetTab === 'cal') {
+      ensureInlineCalendarLoaded();
+    }
+    setTimeout(refreshMotion, 250);
+  };
+
   tabButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const targetTab = btn.dataset.tab;
-      withViewTransition(() => {
-        tabButtons.forEach((other) => {
-          other.setAttribute('aria-pressed', String(other === btn));
-        });
-        msgForm.hidden = targetTab !== 'msg';
-        calPane.hidden = targetTab !== 'cal';
-      });
-      if (targetTab === 'cal') {
-        ensureInlineCalendarLoaded();
-      }
-      setTimeout(refreshMotion, 250);
+      const targetTab = btn.dataset.tab === 'cal' ? 'cal' : 'msg';
+      activateTab(targetTab);
     });
   });
 
@@ -166,4 +174,6 @@ export function initContact(getLang: () => Lang): void {
   dlg.addEventListener('click', (e) => {
     if (e.target === dlg) closeModal();
   });
+
+  return { activateTab };
 }

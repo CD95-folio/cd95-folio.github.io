@@ -14,6 +14,8 @@ interface DrawerElements {
 let pdfWorkerConfigured = false;
 let lastFocusedEl: HTMLElement | null = null;
 let activeRenderToken = 0;
+let activePageObserver: IntersectionObserver | null = null;
+let activeLoadingTask: { destroy: () => Promise<void> } | null = null;
 
 function getElements(): DrawerElements {
   return {
@@ -31,9 +33,19 @@ function buildRawUrl(project: Project, file: string): string {
   return new URL(`${project.dir}${file}`, `${project.repo}/raw/main/`).href;
 }
 
+function cleanupPdfSession(): void {
+  activePageObserver?.disconnect();
+  activePageObserver = null;
+  if (activeLoadingTask) {
+    void activeLoadingTask.destroy().catch(() => {});
+    activeLoadingTask = null;
+  }
+}
+
 async function renderPdfInto(
   rawUrl: string,
   container: HTMLElement,
+  drawer: HTMLElement,
   lang: Lang,
   renderToken: number,
 ): Promise<void> {
@@ -48,6 +60,7 @@ async function renderPdfInto(
   }
 
   const loadingTask = pdfjs.getDocument({ url: rawUrl, withCredentials: false });
+  activeLoadingTask = loadingTask;
   const pdf = await loadingTask.promise;
 
   if (renderToken !== activeRenderToken) {
@@ -57,40 +70,97 @@ async function renderPdfInto(
 
   container.innerHTML = '';
 
-  const availableWidth = Math.max(280, container.clientWidth || 640);
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const availableWidth = Math.max(260, container.clientWidth || Math.min(window.innerWidth - 40, 640));
+  const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.5 : 2);
+
+  // Measure page 1 first to pre-size all slots smoothly without exhausting mobile canvas memory
+  const firstPage = await pdf.getPage(1);
+  if (renderToken !== activeRenderToken) {
+    await loadingTask.destroy();
+    return;
+  }
+  const firstViewport = firstPage.getViewport({ scale: 1 });
+  const defaultCssWidth = Math.floor(availableWidth);
+  const defaultCssHeight = Math.floor((firstViewport.height / firstViewport.width) * availableWidth);
+
+  const pageFigures: HTMLElement[] = [];
+  const renderedPages = new Set<number>();
 
   for (let pageNum = 1; pageNum <= pdf.numPages; pageNum += 1) {
-    if (renderToken !== activeRenderToken) {
-      await loadingTask.destroy();
-      return;
-    }
-
-    const page = await pdf.getPage(pageNum);
-    const unscaledViewport = page.getViewport({ scale: 1 });
-    const cssScale = availableWidth / unscaledViewport.width;
-    const renderViewport = page.getViewport({ scale: cssScale * dpr });
-
     const figure = document.createElement('figure');
     figure.className = 'pdf-page';
+    figure.dataset.page = String(pageNum);
 
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.floor(renderViewport.width);
-    canvas.height = Math.floor(renderViewport.height);
-    canvas.style.width = `${Math.floor(unscaledViewport.width * cssScale)}px`;
-    canvas.style.height = `${Math.floor(unscaledViewport.height * cssScale)}px`;
+    const slot = document.createElement('div');
+    slot.className = 'pdf-slot';
+    slot.style.minHeight = `${defaultCssHeight}px`;
+    slot.textContent = `${tr(SITE.t.docPage, lang)} ${pageNum} / ${pdf.numPages}`;
 
     const caption = document.createElement('figcaption');
     caption.className = 'pdf-cap';
     caption.textContent = `${tr(SITE.t.docPage, lang)} ${pageNum} / ${pdf.numPages}`;
 
-    const ctx = canvas.getContext('2d');
-    if (ctx) {
-      await page.render({ canvas, canvasContext: ctx, viewport: renderViewport }).promise;
-    }
-
-    figure.append(canvas, caption);
+    figure.append(slot, caption);
     container.appendChild(figure);
+    pageFigures.push(figure);
+  }
+
+  const renderPage = async (pageNum: number, figure: HTMLElement) => {
+    if (renderedPages.has(pageNum) || renderToken !== activeRenderToken) return;
+    renderedPages.add(pageNum);
+
+    try {
+      const page = await pdf.getPage(pageNum);
+      if (renderToken !== activeRenderToken) return;
+
+      const unscaledViewport = page.getViewport({ scale: 1 });
+      const cssScale = defaultCssWidth / unscaledViewport.width;
+      const renderViewport = page.getViewport({ scale: cssScale * dpr });
+
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.floor(renderViewport.width);
+      canvas.height = Math.floor(renderViewport.height);
+      canvas.style.width = `${Math.floor(unscaledViewport.width * cssScale)}px`;
+      canvas.style.height = `${Math.floor(unscaledViewport.height * cssScale)}px`;
+
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        await page.render({ canvas, canvasContext: ctx, viewport: renderViewport }).promise;
+      }
+
+      if (renderToken !== activeRenderToken) return;
+      const slot = figure.querySelector('.pdf-slot');
+      slot?.replaceWith(canvas);
+    } catch {
+      renderedPages.delete(pageNum);
+    }
+  };
+
+  activePageObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const figure = entry.target as HTMLElement;
+        const pageNum = Number(figure.dataset.page);
+        if (pageNum) {
+          void renderPage(pageNum, figure);
+          activePageObserver?.unobserve(figure);
+        }
+      }
+    },
+    {
+      root: drawer,
+      rootMargin: '420px 0px',
+      threshold: 0.01,
+    },
+  );
+
+  // Immediately render page 1, and observe all pages for lazy mobile-safe rendering
+  if (pageFigures[0]) {
+    void renderPage(1, pageFigures[0]);
+  }
+  for (let i = 1; i < pageFigures.length; i += 1) {
+    activePageObserver.observe(pageFigures[i]);
   }
 }
 
@@ -127,11 +197,10 @@ export function initDocs(getLang: () => Lang): {
   const closeDrawer = () => {
     if (!drawer.classList.contains('open')) return;
     activeRenderToken += 1;
+    cleanupPdfSession();
     setScrollLocked(false);
-    withViewTransition(() => {
-      drawer.classList.remove('open');
-      drawer.setAttribute('aria-hidden', 'true');
-    });
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
     lastFocusedEl?.focus();
     lastFocusedEl = null;
   };
@@ -152,6 +221,7 @@ export function initDocs(getLang: () => Lang): {
     const githubUrl = buildGithubBlobUrl(project, docEntry.file);
     const rawUrl = buildRawUrl(project, docEntry.file);
     const token = ++activeRenderToken;
+    cleanupPdfSession();
 
     const headerHtml = `
       <div class="doc-bar">
@@ -175,7 +245,7 @@ export function initDocs(getLang: () => Lang): {
 
     if (docEntry.format === 'PDF') {
       try {
-        await renderPdfInto(rawUrl, bodyEl, lang, token);
+        await renderPdfInto(rawUrl, bodyEl, drawer, lang, token);
       } catch {
         if (token !== activeRenderToken) return;
         const fallback = /brand.book/i.test(docEntry.file)
@@ -207,10 +277,12 @@ export function initDocs(getLang: () => Lang): {
 
   const openProjectDocs = (project: Project) => {
     const lang = getLang();
-    if (!drawer.classList.contains('open')) {
+    const wasAlreadyOpen = drawer.classList.contains('open');
+    if (!wasAlreadyOpen) {
       lastFocusedEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     }
     activeRenderToken += 1;
+    cleanupPdfSession();
 
     const featured = project.docs
       .map((entry, idx) => ({ entry, idx }))
@@ -239,9 +311,11 @@ export function initDocs(getLang: () => Lang): {
       }
     `;
 
-    withViewTransition(() => {
+    if (wasAlreadyOpen) {
+      withViewTransition(() => show(listHtml));
+    } else {
       show(listHtml);
-    });
+    }
 
     doc.querySelectorAll<HTMLButtonElement>('[data-doc-index]').forEach((btn) => {
       btn.addEventListener('click', () => {

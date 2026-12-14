@@ -196,6 +196,10 @@ export const SITE: SiteData = {
       name: 'Mani in Pasta',
       url: 'https://cd95-folio.github.io/mani-in-pasta/',
       repo: 'https://github.com/CD95-folio/mani-in-pasta',
+      badges: [
+        'TypeScript · PWA Offline · Calcolo a ritroso · Export PDF',
+        'TypeScript · Offline PWA · Backward Planner · PDF Export',
+      ],
       text: [
         'Calcolatore al decimo di grammo, pianificatore a ritroso e guida ai grandi impasti italiani, basata sui disciplinari.',
         'A calculator precise to a tenth of a gram, a backward planner and a guide to the great Italian doughs, based on official specifications.',
@@ -266,6 +270,10 @@ export const SITE: SiteData = {
       name: 'Warframe Arsenal',
       url: 'https://cd95-folio.github.io/warframe-arsenal/',
       repo: 'https://github.com/CD95-folio/Warframe-Arsenal',
+      badges: [
+        'TypeScript · Schede tecniche · Temi scuro/chiaro · Export PDF',
+        'TypeScript · Build Sheets · Dark/Light Themes · PDF Export',
+      ],
       text: [
         'Schede tecniche chiare e verificate al posto di fogli disordinati e build costose, con tema scuro e chiaro ed esportazione PDF. Progetto fan, non ufficiale.',
         'Clear, verified build sheets instead of messy spreadsheets and costly builds, with dark and light themes and PDF export. Unofficial fan project.',

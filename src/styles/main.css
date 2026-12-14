@@ -25,9 +25,9 @@ html {
   scroll-behavior: smooth;
 }
 
-html.scroll-locked {
+html.scroll-locked,
+body.scroll-locked {
   overflow: hidden;
-  touch-action: none;
 }
 
 body {
@@ -143,6 +143,71 @@ nav a:hover::after {
   color: #fff;
 }
 
+/* Fixed reading progress & section tracker (visible on scroll past hero) */
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  z-index: 8;
+  pointer-events: none;
+  background: rgba(21, 25, 37, 0.08);
+}
+
+.scroll-progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--cobalt), var(--sky));
+  transform-origin: left center;
+  transform: scaleX(var(--scroll-p, 0));
+}
+
+.scroll-nav {
+  position: fixed;
+  top: 0.65rem;
+  left: 50%;
+  transform: translate(-50%, -140%);
+  z-index: 7;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.28rem;
+  max-width: calc(100vw - 1.5rem);
+  border-radius: 99px;
+  background: rgba(21, 25, 37, 0.88);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(195, 210, 238, 0.28);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.26);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scroll-nav.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+
+.scroll-nav a {
+  font: 650 0.8rem/1 Archivo, system-ui, sans-serif;
+  color: rgba(255, 255, 255, 0.74);
+  text-decoration: none;
+  padding: 0.45rem 0.78rem;
+  border-radius: 99px;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.scroll-nav a:hover {
+  color: #fff;
+}
+
+.scroll-nav a.is-current {
+  background: var(--cobalt);
+  color: #fff;
+}
+
 /* Hero — generous studio proportions with artistic bottom gradient fade */
 .hero {
   position: relative;
@@ -202,11 +267,14 @@ h1 {
   font-weight: 900;
   line-height: 0.88;
   pointer-events: none;
+  will-change: transform;
+  transform-style: preserve-3d;
 }
 
 h1 span {
   display: block;
   white-space: nowrap;
+  will-change: transform;
 }
 
 h1 i {
@@ -610,7 +678,24 @@ textarea::placeholder {
 
 .project h3 {
   font-size: clamp(1.8rem, 4.5vw, 3.6rem);
-  margin-bottom: 1rem;
+  margin-bottom: 0.65rem;
+}
+
+.project-badges {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 0.9rem;
+  opacity: 0.92;
+}
+
+.mip .project-badges {
+  color: #587448;
+}
+
+.wf .project-badges {
+  color: #00E5FF;
 }
 
 .project p {
@@ -806,21 +891,115 @@ dialog iframe {
   background: #fff;
 }
 
-/* Floating Contact Button */
-.fab {
+/* Floating Studio Dock */
+.fab-dock {
   position: fixed;
   right: 1rem;
   bottom: 1rem;
-  z-index: 5;
-  box-shadow: 0 8px 24px #0005;
-  opacity: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
   pointer-events: none;
-  transition: opacity 0.3s ease;
 }
 
-.fab.on {
+.fab-item {
+  position: relative;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: rgba(21, 25, 37, 0.88);
+  backdrop-filter: blur(14px);
+  color: #fff;
+  border: 1.5px solid rgba(195, 210, 238, 0.32);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+  text-decoration: none;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(18px) scale(0.76);
+  pointer-events: none;
+  transition:
+    opacity 0.35s ease,
+    transform 0.45s cubic-bezier(0.22, 1.25, 0.36, 1),
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.fab-item:nth-child(1) {
+  transition-delay: 0ms;
+}
+
+.fab-item:nth-child(2) {
+  transition-delay: 55ms;
+}
+
+.fab-item:nth-child(3) {
+  transition-delay: 110ms;
+}
+
+.fab-item.fab-li {
+  background: #0A66C2;
+  border-color: rgba(255, 255, 255, 0.36);
+  color: #fff;
+}
+
+.fab-item.main {
+  background: var(--cobalt);
+  border-color: rgba(195, 210, 238, 0.45);
+  color: #fff;
+}
+
+.fab-dock.on .fab-item {
   opacity: 1;
+  transform: translateY(0) scale(1);
   pointer-events: auto;
+}
+
+.fab-item svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.fab-item.fab-li svg {
+  width: 1.38rem;
+  height: 1.38rem;
+}
+
+@media (hover: hover) {
+  .fab-dock.on .fab-item:hover {
+    transform: translateY(-4px) scale(1.06);
+    border-color: #fff;
+    box-shadow: 0 14px 30px rgba(21, 25, 37, 0.36);
+    transition-delay: 0ms;
+  }
+
+  .fab-item::before {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 0.55rem);
+    right: 0;
+    padding: 0.32rem 0.65rem;
+    border-radius: 0.45rem;
+    background: var(--night);
+    color: #fff;
+    font: 650 0.78rem/1.2 Archivo, system-ui, sans-serif;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(4px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+  }
+
+  .fab-item:hover::before,
+  .fab-item:focus-visible::before {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* Document Drawer */
@@ -923,8 +1102,18 @@ dialog iframe {
   background: #f9fafb;
 }
 
+.pdf-slot {
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  font-size: 0.85rem;
+  color: #6b7280;
+  background: #f3f4f6;
+}
+
 .pdf-page canvas {
   display: block;
+  width: 100%;
   max-width: 100%;
   height: auto;
 }
@@ -973,6 +1162,11 @@ dialog iframe {
   nav {
     gap: 0.6rem;
     font-size: 0.8rem;
+  }
+
+  .scroll-nav a {
+    font-size: 0.74rem;
+    padding: 0.4rem 0.58rem;
   }
 }
 

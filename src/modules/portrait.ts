@@ -1,6 +1,9 @@
 import { Mesh, Program, Renderer, Texture, Triangle } from 'ogl';
 import { prefersReducedMotion } from './transitions';
 
+const REST_X = 0.5;
+const REST_Y = 0.65;
+
 const VERTEX_SHADER = `
 attribute vec2 uv;
 attribute vec2 position;
@@ -25,28 +28,30 @@ varying vec2 vUv;
 vec4 samplePremult(vec2 uv) {
   vec2 clamped = clamp(uv, 0.001, 0.999);
   vec4 tex = texture2D(tMap, clamped);
-  float edgeMask = smoothstep(0.0, 0.015, uv.x) * smoothstep(1.0, 0.985, uv.x) *
-                   smoothstep(0.0, 0.015, uv.y) * smoothstep(1.0, 0.985, uv.y);
+  float edgeMask = smoothstep(0.0, 0.016, uv.x) * smoothstep(1.0, 0.984, uv.x) *
+                   smoothstep(0.0, 0.016, uv.y) * smoothstep(1.0, 0.984, uv.y);
   float a = tex.a * edgeMask;
   return vec4(tex.rgb * a, a);
 }
 
 void main() {
-  // Smooth border damping so parallax never clips portrait edges
-  float edgeFade = smoothstep(0.0, 0.14, vUv.x) * smoothstep(1.0, 0.86, vUv.x) *
-                   smoothstep(0.0, 0.12, vUv.y) * smoothstep(1.0, 0.86, vUv.y);
+  // Smooth border damping so interactive 3D parallax never tears portrait borders
+  float edgeFade = smoothstep(0.0, 0.16, vUv.x) * smoothstep(1.0, 0.84, vUv.x) *
+                   smoothstep(0.0, 0.14, vUv.y) * smoothstep(1.0, 0.84, vUv.y);
 
-  // Modest 2.5D portrait depth weight: upper head/shoulders respond slightly more than lower base
-  float centerWeight = 1.0 - smoothstep(0.0, 0.55, abs(vUv.x - 0.5));
-  float verticalDepth = mix(0.25, 1.0, smoothstep(0.08, 0.85, vUv.y));
-  float depthLayer = mix(0.55, 1.15, centerWeight * verticalDepth);
+  // Spherical head/torso relief weight: upper center projects forward, lower torso anchors softly
+  float dxCenter = vUv.x - 0.5;
+  float dyHead = vUv.y - 0.58;
+  float radialRelief = exp(-(dxCenter * dxCenter * 5.0 + dyHead * dyHead * 3.5));
+  float verticalWeight = mix(0.2, 1.18, smoothstep(0.06, 0.84, vUv.y));
+  float depthLayer = mix(0.45, 1.35, radialRelief * verticalWeight);
 
-  vec2 pointerDelta = (uPointer - 0.5);
-  vec2 baseUv = vUv - pointerDelta * 0.016 * edgeFade * depthLayer;
+  vec2 pointerDelta = vec2(uPointer.x - 0.5, uPointer.y - 0.65);
+  vec2 baseUv = vUv - pointerDelta * 0.028 * edgeFade * depthLayer;
 
-  // Halo-free premultiplied 9-tap blur driven by uBlur
+  // Halo-free premultiplied 9-tap blur driven by entry & scroll
   vec4 acc = samplePremult(baseUv) * 0.24;
-  float radius = uBlur * 0.0075;
+  float radius = uBlur * 0.008;
   if (radius > 0.0002) {
     vec2 o1 = vec2(radius, 0.0);
     vec2 o2 = vec2(0.0, radius);
@@ -73,21 +78,24 @@ void main() {
 
   vec3 color = acc.rgb / max(alpha, 0.0001);
 
-  // Analytic silhouette soft rim & directional studio key light
+  // Studio spotlight + rim highlight driven strictly by user interaction
   float aLeft = samplePremult(baseUv - vec2(0.012, 0.0)).a;
   float aRight = samplePremult(baseUv + vec2(0.012, 0.0)).a;
   float aUp = samplePremult(baseUv + vec2(0.0, 0.012)).a;
   vec2 rimNormal = vec2(aLeft - aRight, -aUp + alpha);
   float rimDir = clamp(dot(normalize(rimNormal + 0.0001), normalize(pointerDelta + vec2(0.001, 0.35))), 0.0, 1.0);
-  float silhouetteBand = (1.0 - smoothstep(0.38, 0.96, alpha)) * smoothstep(0.08, 0.55, alpha);
+  float silhouetteBand = (1.0 - smoothstep(0.36, 0.96, alpha)) * smoothstep(0.08, 0.55, alpha);
 
   vec2 delta = (vUv - uPointer) * vec2(uAspect, 1.0);
   float dist = length(delta);
-  float keyLight = exp(-dist * dist * 3.8) * 0.095 * depthLayer;
-  float coolRim = silhouetteBand * rimDir * 0.14;
+  float keyLight = exp(-dist * dist * 3.4) * 0.14 * depthLayer;
+  float coolRim = silhouetteBand * rimDir * 0.2;
 
-  vec3 lit = color * (1.0 + keyLight) + vec3(0.91, 0.91, 0.89) * (keyLight * 0.12) + vec3(0.76, 0.82, 0.93) * coolRim;
-  float fadeIn = mix(0.65, 1.0, uProgress);
+  vec3 lit = color * (1.0 + keyLight)
+    + vec3(0.92, 0.91, 0.89) * (keyLight * 0.16)
+    + vec3(0.76, 0.82, 0.93) * coolRim;
+
+  float fadeIn = mix(0.6, 1.0, uProgress);
   gl_FragColor = vec4(lit * alpha * fadeIn, alpha * fadeIn);
 }
 `;
@@ -110,7 +118,37 @@ export function initPortraitWebGL(
     return noop;
   }
 
-  let renderer: Renderer;
+  const titleSpans = Array.from(stage.querySelectorAll<HTMLElement>('h1 span'));
+
+  let activeLayer: HTMLElement = fallbackImg;
+  const targetPointer = { x: REST_X, y: REST_Y };
+  const currentPointer = { x: REST_X, y: REST_Y };
+  let scrollBlur = 0;
+  let scrollScale = 1;
+  let rafId = 0;
+  let destroyed = false;
+  let isVisible = true;
+
+  const applyLayerTransform = (px: number, py: number) => {
+    const dx = px - REST_X;
+    const dy = py - REST_Y;
+
+    // Subtle, grounded 3D parallax triggered only by user pointer/touch & scroll
+    const tiltY = dx * 5.0;
+    const tiltX = -dy * 3.5;
+    const shiftX = dx * 10;
+    const shiftY = dy * 5;
+    activeLayer.style.transform = `perspective(1000px) translate3d(${shiftX.toFixed(2)}px, ${shiftY.toFixed(2)}px, 0) rotateY(${tiltY.toFixed(2)}deg) rotateX(${tiltX.toFixed(2)}deg) scale(${scrollScale.toFixed(4)})`;
+
+    titleSpans.forEach((span, idx) => {
+      const layerBoost = idx === 0 ? 1 : 1.15;
+      const hShiftX = -dx * 12 * layerBoost;
+      const hShiftY = -dy * 7 * layerBoost;
+      span.style.transform = `perspective(900px) translate3d(${hShiftX.toFixed(2)}px, ${hShiftY.toFixed(2)}px, 0) rotateY(${(-dx * 3.2).toFixed(2)}deg) rotateX(${(dy * 2.0).toFixed(2)}deg)`;
+    });
+  };
+
+  let renderer: Renderer | null = null;
   try {
     renderer = new Renderer({
       alpha: true,
@@ -119,11 +157,11 @@ export function initPortraitWebGL(
       dpr: Math.min(window.devicePixelRatio || 1, 2),
     });
   } catch {
-    return noop;
+    renderer = null;
   }
 
-  const gl = renderer.gl;
-  if (!gl) {
+  const gl = renderer?.gl;
+  if (!renderer || !gl) {
     return noop;
   }
 
@@ -131,6 +169,7 @@ export function initPortraitWebGL(
   canvas.className = 'me me-gl';
   canvas.setAttribute('aria-hidden', 'true');
   canvas.style.transformOrigin = '50% 100%';
+  activeLayer = canvas;
 
   const texture = new Texture(gl, {
     generateMipmaps: false,
@@ -147,7 +186,7 @@ export function initPortraitWebGL(
     transparent: true,
     uniforms: {
       tMap: { value: texture },
-      uPointer: { value: [0.5, 0.65] },
+      uPointer: { value: [REST_X, REST_Y] },
       uBlur: { value: 1.0 },
       uProgress: { value: 0.0 },
       uAspect: { value: 1.0 },
@@ -160,24 +199,14 @@ export function initPortraitWebGL(
   const geometry = new Triangle(gl);
   const mesh = new Mesh(gl, { geometry, program });
 
-  let rafId = 0;
-  let destroyed = false;
-  let isVisible = true;
   let imageReady = false;
   let entryStart = 0;
 
-  const targetPointer = { x: 0.5, y: 0.65 };
-  const currentPointer = { x: 0.5, y: 0.65 };
-  let scrollBlur = 0;
-  let scrollScale = 1;
-
   const resize = () => {
     if (destroyed) return;
-    // Measure fallbackImg so CSS aspect-ratio: 1 & height: 64%/66% always govern without squashing
     const rect = fallbackImg.getBoundingClientRect();
     const size = Math.max(1, Math.round(rect.height || rect.width || 512));
     renderer.setSize(size, size);
-    // Clear OGL inline CSS pixel dimensions so CSS rules keep exact 1:1 proportions across resizes
     canvas.style.width = '';
     canvas.style.height = '';
     program.uniforms.uAspect.value = 1.0;
@@ -188,26 +217,36 @@ export function initPortraitWebGL(
     if (destroyed || !isVisible || !imageReady) return;
 
     if (entryStart === 0) entryStart = now;
-    const elapsed = Math.min(1, (now - entryStart) / 950);
+    const elapsed = Math.min(1, (now - entryStart) / 900);
     const easedEntry = 1 - Math.pow(1 - elapsed, 3);
 
-    currentPointer.x += (targetPointer.x - currentPointer.x) * 0.08;
-    currentPointer.y += (targetPointer.y - currentPointer.y) * 0.08;
+    const dx = targetPointer.x - currentPointer.x;
+    const dy = targetPointer.y - currentPointer.y;
+    const pointerSettled = Math.abs(dx) < 0.001 && Math.abs(dy) < 0.001;
+
+    if (pointerSettled) {
+      currentPointer.x = targetPointer.x;
+      currentPointer.y = targetPointer.y;
+    } else {
+      currentPointer.x += dx * 0.14;
+      currentPointer.y += dy * 0.14;
+    }
+
+    applyLayerTransform(currentPointer.x, currentPointer.y);
 
     program.uniforms.uPointer.value = [currentPointer.x, currentPointer.y];
     program.uniforms.uProgress.value = easedEntry;
 
-    const entryBlur = (1 - easedEntry) * 1.25;
+    stage.style.setProperty('--x', `${(currentPointer.x * 100).toFixed(2)}%`);
+    stage.style.setProperty('--y', `${((1 - currentPointer.y) * 100).toFixed(2)}%`);
+
+    const entryBlur = (1 - easedEntry) * 1.4;
     program.uniforms.uBlur.value = Math.max(entryBlur, scrollBlur);
 
     renderer.render({ scene: mesh });
 
-    const settled =
-      elapsed >= 1 &&
-      Math.abs(targetPointer.x - currentPointer.x) < 0.001 &&
-      Math.abs(targetPointer.y - currentPointer.y) < 0.001;
-
-    if (!settled) {
+    // Stop loop cleanly once entry focus and pointer motion settle
+    if (elapsed < 1 || !pointerSettled) {
       rafId = requestAnimationFrame(renderFrame);
     }
   };
@@ -218,25 +257,31 @@ export function initPortraitWebGL(
     }
   };
 
-  const onPointerMove = (e: PointerEvent) => {
+  const updatePointerFromClient = (clientX: number, clientY: number) => {
     const rect = stage.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    const nx = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-    const ny = Math.min(1, Math.max(0, 1 - (e.clientY - rect.top) / rect.height));
-    targetPointer.x = nx;
-    targetPointer.y = ny;
-    stage.style.setProperty('--x', `${(nx * 100).toFixed(2)}%`);
-    stage.style.setProperty('--y', `${((1 - ny) * 100).toFixed(2)}%`);
+    targetPointer.x = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+    targetPointer.y = Math.min(1, Math.max(0, 1 - (clientY - rect.top) / rect.height));
     scheduleRender();
   };
 
+  const onPointerMove = (e: PointerEvent) => {
+    updatePointerFromClient(e.clientX, e.clientY);
+  };
+
+  const onTouchMove = (e: TouchEvent) => {
+    const t = e.touches[0];
+    if (t) updatePointerFromClient(t.clientX, t.clientY);
+  };
+
   const onPointerLeave = () => {
-    targetPointer.x = 0.5;
-    targetPointer.y = 0.65;
+    targetPointer.x = REST_X;
+    targetPointer.y = REST_Y;
     scheduleRender();
   };
 
   stage.addEventListener('pointermove', onPointerMove, { passive: true });
+  stage.addEventListener('touchmove', onTouchMove, { passive: true });
   stage.addEventListener('pointerleave', onPointerLeave, { passive: true });
 
   const ro = new ResizeObserver(() => {
@@ -281,7 +326,7 @@ export function initPortraitWebGL(
     setScrollBlur(blurAmount: number, scaleAmount: number) {
       scrollBlur = Math.max(0, blurAmount);
       scrollScale = Math.max(1, scaleAmount);
-      canvas.style.transform = `scale(${scrollScale.toFixed(4)})`;
+      applyLayerTransform(currentPointer.x, currentPointer.y);
       scheduleRender();
     },
     destroy() {
@@ -290,7 +335,11 @@ export function initPortraitWebGL(
       ro.disconnect();
       io.disconnect();
       stage.removeEventListener('pointermove', onPointerMove);
+      stage.removeEventListener('touchmove', onTouchMove);
       stage.removeEventListener('pointerleave', onPointerLeave);
+      titleSpans.forEach((span) => {
+        span.style.transform = '';
+      });
       canvas.remove();
       stage.classList.remove('webgl-ready');
     },

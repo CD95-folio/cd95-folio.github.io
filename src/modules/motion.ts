@@ -22,6 +22,7 @@ export function refreshMotion(): void {
 
 export function setScrollLocked(locked: boolean): void {
   document.documentElement.classList.toggle('scroll-locked', locked);
+  document.body.classList.toggle('scroll-locked', locked);
   if (!lenis) return;
   if (locked) {
     lenis.stop();
@@ -30,8 +31,25 @@ export function setScrollLocked(locked: boolean): void {
   }
 }
 
+export function scrollToSection(el: HTMLElement): void {
+  if (lenis) {
+    lenis.scrollTo(el, { duration: 0.9 });
+  } else {
+    el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  }
+}
+
 function updateActiveNav(): void {
-  const navLinks = document.querySelectorAll<HTMLAnchorElement>('header nav a[href^="#"]');
+  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  const scrollProgress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+  document.documentElement.style.setProperty('--scroll-p', scrollProgress.toFixed(4));
+
+  const scrollNav = document.querySelector<HTMLElement>('.scroll-nav');
+  if (scrollNav) {
+    scrollNav.classList.toggle('is-visible', window.scrollY > Math.min(240, window.innerHeight * 0.42));
+  }
+
+  const navLinks = document.querySelectorAll<HTMLAnchorElement>('header nav a[href^="#"], .scroll-nav a[href^="#"]');
   const sections = ['contatti', 'profilo', 'progetti']
     .map((id) => document.getElementById(id))
     .filter((el): el is HTMLElement => Boolean(el));
@@ -41,9 +59,13 @@ function updateActiveNav(): void {
 
   for (const section of sections) {
     const rect = section.getBoundingClientRect();
-    if (rect.top <= threshold && rect.bottom > threshold * 0.35) {
+    if (rect.top <= threshold && rect.bottom > threshold * 0.2) {
       activeId = section.id;
     }
+  }
+
+  if (!activeId && window.scrollY > maxScroll * 0.9 && sections.length > 0) {
+    activeId = sections[sections.length - 1].id;
   }
 
   navLinks.forEach((link) => {
@@ -65,6 +87,15 @@ export function initMotion(options: MotionOptions): void {
   if (!navListenerBound) {
     navListenerBound = true;
     window.addEventListener('scroll', updateActiveNav, { passive: true });
+    document.querySelectorAll<HTMLAnchorElement>('.scroll-nav a[href^="#"]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        const targetId = link.getAttribute('href')?.slice(1);
+        const targetEl = targetId ? document.getElementById(targetId) : null;
+        if (!targetEl) return;
+        e.preventDefault();
+        scrollToSection(targetEl);
+      });
+    });
     updateActiveNav();
   }
 
@@ -99,13 +130,13 @@ export function initMotion(options: MotionOptions): void {
     });
     gsap.fromTo(
       'h1 i',
-      { yPercent: 75, opacity: 0, filter: 'blur(12px)' },
+      { yPercent: 85, opacity: 0, filter: 'blur(14px)' },
       {
         yPercent: 0,
         opacity: 1,
         filter: 'blur(0px)',
-        stagger: 0.04,
-        duration: 0.85,
+        stagger: 0.045,
+        duration: 0.9,
         ease: 'power3.out',
       },
     );
@@ -122,23 +153,24 @@ export function initMotion(options: MotionOptions): void {
       scrub: true,
       onUpdate: (self) => {
         const p = self.progress;
-        portrait.setScrollBlur(p * 0.45, 1 + p * 0.16);
+        portrait.setScrollBlur(p * 0.5, 1 + p * 0.18);
       },
     };
 
     gsap.to('.me:not(.me-gl)', {
-      scale: 1.16,
+      scale: 1.18,
       transformOrigin: '50% 100%',
       scrollTrigger: heroTrigger,
     });
 
     gsap.fromTo(
       'h1',
-      { yPercent: 0, opacity: 1, filter: 'blur(0px)' },
+      { yPercent: 0, opacity: 1, filter: 'blur(0px)', letterSpacing: '-0.02em' },
       {
-        yPercent: -30,
-        opacity: 0.18,
-        filter: 'blur(6px)',
+        yPercent: -35,
+        opacity: 0.15,
+        filter: 'blur(8px)',
+        letterSpacing: '0.02em',
         immediateRender: false,
         scrollTrigger: {
           trigger: '.hero',
@@ -149,23 +181,23 @@ export function initMotion(options: MotionOptions): void {
       },
     );
 
+    // Continuous scrubbed text/block reveals that replay smoothly up & down without staying blurry
     gsap.utils
-      .toArray<HTMLElement>('section:not(.hero) > h2, .project > *, .tabs, .pane')
+      .toArray<HTMLElement>('section:not(.hero) > h2, .areas-nav > h2, .project > *, .tabs, .pane')
       .forEach((el) => {
         gsap.fromTo(
           el,
-          { y: 28, opacity: 0, filter: 'blur(6px)' },
+          { y: 42, opacity: 0.15, filter: 'blur(8px)' },
           {
             y: 0,
             opacity: 1,
             filter: 'blur(0px)',
-            duration: 0.55,
-            ease: 'power2.out',
-            clearProps: 'filter,transform',
+            ease: 'none',
             scrollTrigger: {
               trigger: el,
-              start: 'top 95%',
-              toggleActions: 'play none none none',
+              start: 'top 99%',
+              end: 'top 85%',
+              scrub: 0.45,
             },
           },
         );
@@ -174,15 +206,33 @@ export function initMotion(options: MotionOptions): void {
     gsap.utils.toArray<HTMLElement>('.project').forEach((el) => {
       gsap.fromTo(
         el,
-        { scale: 0.96 },
+        { scale: 0.94 },
         {
           scale: 1,
-          duration: 0.6,
-          ease: 'power2.out',
+          ease: 'none',
           scrollTrigger: {
             trigger: el,
-            start: 'top 94%',
-            toggleActions: 'play none none none',
+            start: 'top 99%',
+            end: 'top 82%',
+            scrub: 0.45,
+          },
+        },
+      );
+    });
+
+    gsap.utils.toArray<HTMLElement>('footer p').forEach((el) => {
+      gsap.fromTo(
+        el,
+        { y: 20, opacity: 0.25 },
+        {
+          y: 0,
+          opacity: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 100%',
+            end: 'bottom 98%',
+            scrub: 0.35,
           },
         },
       );
@@ -224,23 +274,25 @@ export function initMotion(options: MotionOptions): void {
     const articles = gsap.utils.toArray<HTMLElement>('.areas article');
     articles.forEach((article) => {
       article.classList.add('is-active');
-      gsap.fromTo(
-        article,
-        { y: 24, opacity: 0, filter: 'blur(4px)' },
-        {
-          y: 0,
-          opacity: 1,
-          filter: 'blur(0px)',
-          duration: 0.5,
-          ease: 'power2.out',
-          clearProps: 'filter,transform',
-          scrollTrigger: {
-            trigger: article,
-            start: 'top 94%',
-            toggleActions: 'play none none none',
+      const items = article.querySelectorAll<HTMLElement>('h3, li');
+      items.forEach((item) => {
+        gsap.fromTo(
+          item,
+          { y: 28, opacity: 0.15, filter: 'blur(6px)' },
+          {
+            y: 0,
+            opacity: 1,
+            filter: 'blur(0px)',
+            ease: 'none',
+            scrollTrigger: {
+              trigger: item,
+              start: 'top 99%',
+              end: 'top 86%',
+              scrub: 0.4,
+            },
           },
-        },
-      );
+        );
+      });
     });
   });
 }

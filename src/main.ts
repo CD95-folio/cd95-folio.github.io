@@ -5,7 +5,7 @@ import { SITE, tr } from './data/site';
 import { initContact } from './modules/contact';
 import { initDocs } from './modules/docs';
 import { getStoredLang, saveLang } from './modules/lang';
-import { initMotion, refreshMotion } from './modules/motion';
+import { initMotion, refreshMotion, scrollToSection } from './modules/motion';
 import { initPortraitWebGL } from './modules/portrait';
 import { withViewTransition } from './modules/transitions';
 import type { Lang, Project } from './types';
@@ -23,6 +23,7 @@ const portraitController =
     : { setScrollBlur: () => {}, destroy: () => {} };
 
 const docs = initDocs(getLang);
+const contact = initContact(getLang);
 
 function setActiveArea(index: number): void {
   activeAreaIndex = index;
@@ -41,6 +42,15 @@ function render(): void {
     const key = el.dataset.t as keyof typeof SITE.t | undefined;
     if (key && SITE.t[key]) {
       el.textContent = tr(SITE.t[key], lang);
+    }
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-label-t]').forEach((el) => {
+    const key = el.dataset.labelT as keyof typeof SITE.t | undefined;
+    if (key && SITE.t[key]) {
+      const label = tr(SITE.t[key], lang);
+      el.setAttribute('aria-label', label);
+      el.dataset.tip = label;
     }
   });
 
@@ -109,6 +119,7 @@ function render(): void {
             ${logoHtml}
             <div>
               <h3>${project.name}</h3>
+              <p class="project-badges">${tr(project.badges, lang)}</p>
               <p>${tr(project.text, lang)}</p>
               <div class="actions">
                 <a class="btn main" href="${project.url}" target="_blank" rel="noopener">${tr(SITE.t.visit, lang)}</a>
@@ -157,19 +168,30 @@ document.querySelectorAll<HTMLAnchorElement>('[data-linkedin]').forEach((anchor)
   anchor.href = SITE.linkedin;
 });
 
-initContact(getLang);
+const contactSection = document.getElementById('contatti');
+document.querySelectorAll<HTMLButtonElement>('[data-fab-tab]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const tab = btn.dataset.fabTab === 'cal' ? 'cal' : 'msg';
+    contact.activateTab(tab);
+    if (contactSection) scrollToSection(contactSection);
+    if (tab === 'msg') {
+      const nameInput = document.querySelector<HTMLInputElement>('#msg input[name="name"]');
+      setTimeout(() => nameInput?.focus({ preventScroll: true }), 450);
+    }
+  });
+});
+
 render();
 
-const fab = document.querySelector<HTMLElement>('.fab');
-const contactSection = document.getElementById('contatti');
+const fabDock = document.querySelector<HTMLElement>('.fab-dock');
 
 window.addEventListener(
   'scroll',
   () => {
-    if (!fab || !contactSection) return;
+    if (!fabDock || !contactSection) return;
     const rect = contactSection.getBoundingClientRect();
-    const inContactView = rect.top < window.innerHeight / 2 && rect.bottom > window.innerHeight / 2;
-    fab.classList.toggle('on', window.scrollY > window.innerHeight * 0.6 && !inContactView);
+    const inContactView = rect.top < window.innerHeight * 0.55 && rect.bottom > window.innerHeight * 0.45;
+    fabDock.classList.toggle('on', window.scrollY > window.innerHeight * 0.5 && !inContactView);
   },
   { passive: true },
 );

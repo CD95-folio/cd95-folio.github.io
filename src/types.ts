@@ -23,6 +23,7 @@ export interface Project {
   name: string;
   url: string;
   repo: string;
+  badges: BiText;
   text: BiText;
   dir: string;
   docs: readonly ProjectDoc[];
