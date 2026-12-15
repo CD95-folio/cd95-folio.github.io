@@ -10,6 +10,8 @@ let lenis: Lenis | null = null;
 let mm: gsap.MatchMedia | null = null;
 let heroRevealed = false;
 let navListenerBound = false;
+let areasTrigger: ScrollTrigger | null = null;
+let areasCount = 0;
 
 export interface MotionOptions {
   portrait: PortraitController;
@@ -37,6 +39,42 @@ export function scrollToSection(el: HTMLElement): void {
   } else {
     el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   }
+}
+
+export function animateAreaItems(index: number): void {
+  if (prefersReducedMotion()) return;
+  if (!window.matchMedia('(min-width: 900px) and (min-height: 600px)').matches) return;
+  const article = document.querySelectorAll<HTMLElement>('.areas-panels article')[index];
+  if (!article) return;
+  const items = article.querySelectorAll<HTMLElement>('li');
+  if (items.length === 0) return;
+
+  gsap.fromTo(
+    items,
+    { y: 12, opacity: 0 },
+    {
+      y: 0,
+      opacity: 1,
+      duration: 0.36,
+      stagger: 0.045,
+      ease: 'power2.out',
+      overwrite: 'auto',
+    },
+  );
+}
+
+export function scrollToAreaIndex(index: number): boolean {
+  if (!areasTrigger || areasCount <= 0) return false;
+  const clamped = Math.min(areasCount - 1, Math.max(0, index));
+  const span = areasTrigger.end - areasTrigger.start;
+  if (span <= 0) return false;
+  const targetY = areasTrigger.start + ((clamped + 0.12) / areasCount) * span;
+  if (lenis) {
+    lenis.scrollTo(targetY, { duration: 0.72 });
+  } else {
+    window.scrollTo({ top: targetY, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  }
+  return true;
 }
 
 function updateActiveNav(): void {
@@ -242,6 +280,9 @@ export function initMotion(options: MotionOptions): void {
   mm.add('(min-width: 900px) and (min-height: 600px)', () => {
     const stage = document.querySelector<HTMLElement>('.areas-stage');
     const articles = gsap.utils.toArray<HTMLElement>('.areas article');
+    const tabs = gsap.utils.toArray<HTMLElement>('.area-tab');
+    areasTrigger = null;
+    areasCount = articles.length;
     if (!stage || articles.length === 0) return;
 
     let currentIndex = -1;
@@ -251,29 +292,68 @@ export function initMotion(options: MotionOptions): void {
       onAreaActivate?.(idx);
     };
 
-    setActive(0);
+    const setTabProgress = (activeIdx: number, localProgress: number) => {
+      tabs.forEach((tab, i) => {
+        const val = i === activeIdx ? Math.max(0.12, localProgress) : i < activeIdx ? 1 : 0;
+        tab.style.setProperty('--area-progress', val.toFixed(3));
+      });
+      articles.forEach((article, i) => {
+        const pill = article.querySelector<HTMLElement>('.area-index');
+        if (pill) {
+          pill.classList.toggle('is-shown', i === activeIdx && localProgress < 0.42);
+        }
+      });
+    };
 
-    ScrollTrigger.create({
+    setActive(0);
+    setTabProgress(0, 0.12);
+
+    areasTrigger = ScrollTrigger.create({
       trigger: stage,
       start: 'top top',
-      end: `+=${articles.length * 420}`,
+      end: `+=${articles.length * 460}`,
       pin: true,
       anticipatePin: 1,
       scrub: true,
       onUpdate: (self) => {
-        const idx = Math.min(
-          articles.length - 1,
-          Math.max(0, Math.floor(self.progress * articles.length * 0.999)),
-        );
+        const scaled = self.progress * articles.length * 0.999;
+        const idx = Math.min(articles.length - 1, Math.max(0, Math.floor(scaled)));
+        const localProgress = Math.min(1, Math.max(0, scaled - idx));
         setActive(idx);
+        setTabProgress(idx, localProgress);
+      },
+      onLeave: () => {
+        articles.forEach((article) => article.querySelector('.area-index')?.classList.remove('is-shown'));
+      },
+      onLeaveBack: () => {
+        articles.forEach((article) => article.querySelector('.area-index')?.classList.remove('is-shown'));
       },
     });
+
+    return () => {
+      areasTrigger = null;
+      tabs.forEach((tab) => tab.style.removeProperty('--area-progress'));
+      articles.forEach((article) => article.querySelector('.area-index')?.classList.remove('is-shown'));
+    };
   });
 
   mm.add('(max-width: 899px), (max-height: 599px)', () => {
     const articles = gsap.utils.toArray<HTMLElement>('.areas article');
     articles.forEach((article) => {
       article.classList.add('is-active');
+      const pill = article.querySelector<HTMLElement>('.area-index');
+      if (pill) {
+        ScrollTrigger.create({
+          trigger: article,
+          start: 'top 82%',
+          end: 'top 28%',
+          onEnter: () => pill.classList.add('is-shown'),
+          onEnterBack: () => pill.classList.add('is-shown'),
+          onLeave: () => pill.classList.remove('is-shown'),
+          onLeaveBack: () => pill.classList.remove('is-shown'),
+        });
+      }
+
       const items = article.querySelectorAll<HTMLElement>('h3, li');
       items.forEach((item) => {
         gsap.fromTo(

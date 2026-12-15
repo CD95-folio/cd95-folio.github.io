@@ -5,7 +5,7 @@ import { SITE, tr } from './data/site';
 import { initContact } from './modules/contact';
 import { initDocs } from './modules/docs';
 import { getStoredLang, saveLang } from './modules/lang';
-import { initMotion, refreshMotion, scrollToSection } from './modules/motion';
+import { animateAreaItems, initMotion, refreshMotion, scrollToAreaIndex, scrollToSection } from './modules/motion';
 import { initPortraitWebGL } from './modules/portrait';
 import { withViewTransition } from './modules/transitions';
 import type { Lang, Project } from './types';
@@ -26,6 +26,7 @@ const docs = initDocs(getLang);
 const contact = initContact(getLang);
 
 function setActiveArea(index: number): void {
+  const changed = index !== activeAreaIndex;
   activeAreaIndex = index;
   document.querySelectorAll<HTMLButtonElement>('.area-tab').forEach((tab, i) => {
     tab.setAttribute('aria-selected', String(i === index));
@@ -33,6 +34,9 @@ function setActiveArea(index: number): void {
   document.querySelectorAll<HTMLElement>('.areas-panels article').forEach((article, i) => {
     article.classList.toggle('is-active', i === index);
   });
+  if (changed) {
+    animateAreaItems(index);
+  }
 }
 
 function render(): void {
@@ -88,15 +92,18 @@ function render(): void {
       tab.addEventListener('click', () => {
         const idx = Number(tab.dataset.areaIndex);
         setActiveArea(idx);
+        scrollToAreaIndex(idx);
       });
     });
   }
 
   if (areasContainer) {
+    const totalStr = String(SITE.areas.length).padStart(2, '0');
     areasContainer.innerHTML = SITE.areas
       .map(
         (area, idx) => `
           <article class="${idx === activeAreaIndex ? 'is-active' : ''}">
+            <span class="area-index" aria-hidden="true">${String(idx + 1).padStart(2, '0')} / ${totalStr}</span>
             <h3>${tr(area.title, lang)}</h3>
             <ul>${area.items.map((item) => `<li>${tr(item, lang)}</li>`).join('')}</ul>
           </article>

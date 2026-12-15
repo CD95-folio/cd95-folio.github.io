@@ -90,102 +90,78 @@ export const SITE: SiteData = {
   },
   areas: [
     {
-      id: 'software',
-      title: ['Software e gestionali', 'Software'],
-      items: [
-        [
-          'Microsoft Excel, utente esperto: paghe, contributi, contabilità e fogli di calcolo interattivi, come calcolatori di busta paga',
-          'Microsoft Excel, expert user: payroll, contributions, accounting and interactive spreadsheets such as payslip calculators',
-        ],
-        [
-          'Pacchetto Microsoft Office, utente esperto, certificato EIPASS 7 Moduli e Standard',
-          'Microsoft Office suite, expert user, EIPASS 7 Modules and Standard certified',
-        ],
-        ['SAP, moduli FI e CO', 'SAP FI and CO modules'],
-        [
-          'AutoCAD, Autodesk Inventor e SolidWorks',
-          'AutoCAD, Autodesk Inventor and SolidWorks',
-        ],
-        [
-          'Roboflow, Postiz e strumenti di gestione dei social media',
-          'Roboflow, Postiz and social media management tools',
-        ],
-      ],
-    },
-    {
       id: 'admin',
-      title: ['Amministrazione e contabilità', 'Administration and accounting'],
+      title: ['Amministrazione, Contabilità e Gestionali', 'Administration, Accounting and ERP'],
       items: [
-        ['Contabilità generale e prima nota', 'General ledger and journal entries'],
         [
-          'Buste paga, contributi e amministrazione del personale',
-          'Payroll, contributions and personnel administration',
+          'Diploma di Ragioniere e Perito Commerciale',
+          'High school diploma in Accounting and Commerce',
         ],
         [
-          'Diploma di Ragioniere e Perito Commerciale; corso CAF e Patronato in corso',
-          'Accounting diploma; tax and welfare assistance course in progress',
+          'Contabilità generale e registrazioni in SAP FI-CO',
+          'General accounting and postings in SAP FI-CO',
+        ],
+        [
+          'Operatore buste paga e contributi, amministrazione del personale, CAF e Patronato',
+          'Payroll and social security operator, HR administration, tax and welfare practices (CAF/Patronato)',
+        ],
+        [
+          'Precisione, organizzazione e cura nel dettaglio con Pacchetto Office e gestionali',
+          'Precision, organisation and attention to detail across Office suite and management software',
         ],
       ],
     },
     {
-      id: 'collab',
-      title: ['Collaborazioni', 'Collaborations'],
+      id: 'software',
+      title: ['Software, Progettazione e Tecnica', 'Software, Design and Technical Skills'],
       items: [
-        ['RWS: valutazione di modelli AI', 'RWS: AI model evaluation'],
         [
-          'TELUS International: data entry e image labeling con Roboflow',
-          'TELUS International: data entry and image labelling with Roboflow',
+          'Microsoft Excel per calcolatori interattivi e flussi operativi; Pacchetto Office (certificato EIPASS 7 Moduli e Standard) e Dattilografia certificata',
+          'Microsoft Excel for interactive calculators and operational workflows; Microsoft Office suite (EIPASS 7 Modules and Standard certified) and certified touch typing',
+        ],
+        [
+          'Disegno meccanico 2D e 3D con AutoCAD, Autodesk Inventor e SolidWorks',
+          '2D and 3D mechanical drafting with AutoCAD, Autodesk Inventor and SolidWorks',
+        ],
+        [
+          'Microsaldatura elettronica, assemblaggio di controller e arcade stick, manutenzione e riparazione PC',
+          'Electronic micro-soldering, controller and arcade stick assembly, PC repair and maintenance',
         ],
       ],
     },
     {
-      id: 'digital',
-      title: ['Supporto Digitale & AI', 'Digital Support & AI'],
+      id: 'comm',
+      title: ['Comunicazione, Leadership e Social Media', 'Communication, Leadership and Social Media'],
       items: [
         [
-          'Data entry, image labeling e valutazione di modelli AI',
-          'Data entry, image labelling and AI model evaluation',
+          'Accoglienza, ascolto e supporto clienti in italiano e inglese (TELUS, Sofia): gestione del cliente in difficoltà fino alla piena risoluzione e fidelizzazione',
+          'Customer care and onboarding in Italian and English (TELUS, Sofia): supporting customers in difficulty through to full resolution and loyalty',
         ],
         [
-          'Calendario editoriale, immagini, video, caroselli e inserzioni',
-          'Editorial calendar, images, video, carousels and listings',
+          'Leadership e coaching (Team Lead sperimentale): analisi operativa e dei KPI, valorizzazione dei punti di forza e training mirato di potenziamento',
+          'Leadership and coaching (trial Team Lead): operational and KPI analysis, leveraging individual strengths and targeted performance training',
         ],
         [
-          'Redazione di manuali e brand book; creazione di siti web',
-          'Manuals and brand books; website creation',
-        ],
-        [
-          'Supporto clienti in italiano e inglese: TELUS a Sofia, fino a Team Lead sperimentale',
-          'Customer support in Italian and English: TELUS in Sofia, up to trial Team Lead',
-        ],
-        [
-          'Coordinamento del team (Team Lead): analisi della situazione operativa e dei KPI, valorizzazione dei punti di forza e sessioni di training mirato per trasformare le debolezze in risorse',
-          'Team coordination (Team Lead): operational status and KPI analysis, leveraging individual strengths and targeted training sessions to turn weaknesses into assets',
+          'Gestione Social Media e Content Creation: calendari editoriali, immagini, video, caroselli, inserzioni e analisi tramite strumenti dedicati',
+          'Social Media Management and Content Creation: editorial calendars, visuals, video, carousels, listings and performance analysis through dedicated tools',
         ],
       ],
     },
     {
-      id: 'manual',
-      title: ['Abilità manuali e tecniche', 'Manual and technical skills'],
+      id: 'ai',
+      title: ['Strumenti AI, Creazioni Digitali e Collaborazioni', 'AI Tools, Digital Creations and Collaborations'],
       items: [
-        ['Microsaldatura di componenti elettronici', 'Micro-soldering of electronic components'],
-        ['Assemblaggio di controller e arcade stick', 'Controller and arcade stick assembly'],
-        ['Riparazione e manutenzione di PC', 'PC repair and maintenance'],
-        ['Disegno meccanico 2D e 3D', '2D and 3D mechanical drawing'],
-      ],
-    },
-    {
-      id: 'avail',
-      title: ['Disponibilità e lingue', 'Availability and languages'],
-      items: [
-        ['Patente B, automunito', 'Category B driving licence, own car'],
         [
-          'Lavoro da remoto e trasferimento in Italia o all’estero',
-          'Remote work and relocation in Italy or abroad',
+          'Collaborazioni con piattaforme internazionali (RWS, TELUS International): valutazione di modelli AI, data entry strutturato e image labeling con Roboflow',
+          'International platform collaborations (RWS, TELUS International): AI model evaluation, structured data entry and image labelling with Roboflow',
         ],
         [
-          'Italiano madrelingua, inglese B2, francese A2',
-          'Native Italian, English B2, French A2',
+          'Creazione di siti web, immagini e contenuti digitali con strumenti AI guidati da specifiche reali',
+          'Creation of websites, imagery and digital content with AI tools guided by real specifications',
+        ],
+        [
+          'Progettazione documentata e guidata nel dettaglio, dall’architettura delle specifiche alla coerenza finale',
+          'Documented, detail-driven design workflows, from structured specifications to final consistency',
         ],
       ],
     },
