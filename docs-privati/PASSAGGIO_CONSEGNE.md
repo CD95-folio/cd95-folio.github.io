@@ -1,68 +1,40 @@
-# Landing Daniele Celestino: passaggio di consegne (14/12/2026)
+# Landing Daniele Celestino: passaggio di consegne (17/12/2026)
 
-## 1. Obiettivo
-Pagina personale su https://cd95-folio.github.io/ (GitHub Pages gratuito), livello studio di web design. Valorizza un profilo eclettico: non è un CV e non vende servizi.
+> **Stato corrente**: l'architettura descritta qui sostituisce integralmente la vecchia bozza statica pre-Vite (file `.js` sparsi, `apps-script/Code.gs`, lettore `pdfjs-dist` e fallback `public/assets/bb/` non sono più presenti). Per specifiche puntuali di stile, asset, pipeline e protocolli AI fare riferimento ai singoli file nella cartella `docs-privati/`.
 
-## 2. Regole vincolanti
-- Metodo prima della velocità. Nessuna funzione proposta viene tolta o sostituita senza autorizzazione.
-- Italiano e inglese con selettore, una sola lingua a video.
-- Testo professionale, prima le cose importanti. Niente slogan, diminutivi o segnaposto. Parole mai spezzate, nulla copre il nome.
-- Ordine: apertura, Contattami, Competenze, Progetti. LinkedIn visibile subito. Pulsante Contattami sempre raggiungibile.
-- Si resta dentro la pagina.
-- Animazioni allo scroll e al clic, nessuno stacco netto tra sezioni, niente estetica generica.
-- Loghi senza cerchi, contorni o effetti. Identità di ogni progetto dal suo brand book.
-- Documenti di `docs-privati` e `private-docs` consultabili dalla pagina (repository pubbliche per scelta).
-- Mai scrivere o pubblicare un CV. Niente telefono né social personali.
-- Informativa: foto modificata con AI da scatti originali; sito realizzato con strumenti AI su informazioni reali.
+## 1. Obiettivo e identità
+Pagina personale su **https://cd95-folio.github.io/** (GitHub Pages da branch tramite `.github/workflows/deploy.yml`).
+Valorizza un profilo eclettico tra amministrazione/processo, progettazione tecnica 2D/3D e strumenti digitali/AI: **non è un CV** e **non vende servizi**.
 
-## 3. Dati
-- Email: daniele.celestino.1995@gmail.com. LinkedIn: https://www.linkedin.com/in/daniele-celestino-665a5a416
-- Prenotazione Google: https://calendar.app.google/MXSQZmf9hXD7bAKeA
-- Regole: lun-ven 9-18, 1 ora, margine 30 minuti, massimo 4 al giorno, preavviso 12 ore, 60 giorni, videocall.
-- Colori: #151925, #3157D5, #C3D2EE, #A69D93, #E9E7E4. Carattere: Archivo variabile.
-- Testi e link completi: `data.js`.
+## 2. Regole vincolanti (riassunto operativo)
+- **Metodo prima della velocità**: chiedere e ottenere conferma su dubbi o proposte visive prima di intervenire sul codice o generare asset.
+- **Lingua e tono**: Italiano e Inglese con selettore `.lang` sempre accessibile in alto a destra (una sola lingua visibile alla volta), View Transitions su cambio lingua, tab contatti, pannello documenti e modali. Nessuna parola spezzata (`hyphens: none`), nessuna invenzione nei testi.
+- **Ordine e visibilità**: Hero (`Daniele Celestino` mai coperto dalla foto) -> **Contattami** -> **Competenze** -> **Progetti Online**. LinkedIn visibile subito; barra di navigazione `.scroll-nav` + dock `.fab-dock` sempre raggiungibili.
+- **Continuità visiva**: sfumature pulite senza chiazze o tagli netti tra sezioni; animazioni guidate dallo scroll tramite GSAP + ScrollTrigger + Lenis (`prefers-reduced-motion` rispettato).
+- **Uscita controllata dal sito**: nessun link esterno porta fuori pagina senza preavviso. Ogni click verso documenti GitHub, repository, siti dei progetti, LinkedIn o Google Calendar in nuova scheda apre `<dialog id="doc-confirm">` al centro dello schermo con tema dedicato (`mip`, `wf` o `site`).
+- **Informativa trasparente**: foto ritoccata con AI da scatti originali; sito sviluppato con strumenti AI sotto guida diretta su dati reali; zero cookie di tracciamento (solo preferenza lingua in `localStorage`).
 
-## 4. Stato attuale (HTML, CSS, JavaScript senza compilazione)
-| File | Contenuto |
+## 3. Dati e riferimenti attivi
+- **Email e modulo**: invio diretto via **Web3Forms** (piano gratuito, doppio honeypot + timer anti-fretta 4s, senza captcha) + copia indirizzo offuscato in `emailGuard.ts` + alternativa LinkedIn.
+- **LinkedIn**: `https://www.linkedin.com/in/daniele-celestino-665a5a416`
+- **Prenotazione Google**: `https://calendar.app.google/MXSQZmf9hXD7bAKeA` (calendario ufficiale incorporato on-demand dentro la scheda, regole lun–ven 9–18, 1 ora, videocall).
+- **Palette landing**: `#151925` (notte), `#3157D5` (cobalto), `#C3D2EE` (azzurro), `#A69D93` (fondale Hero), `#E9E7E4` (luce).
+- **Font**: `Archivo` variabile locale (`public/assets/archivo.woff2`); `Lora Variable` (`@fontsource-variable/lora`) esclusivamente per tema `Mani in Pasta`.
+
+## 4. Architettura attuale (`Vite + TypeScript`)
+| Percorso | Ruolo |
 |---|---|
-| index.html | struttura |
-| style.css | stile (contiene regole aggiunte in coda, da riordinare) |
-| data.js, extra.js | testi, link, endpoint; pagine dei brand book |
-| app.js | lingua, contatti, calendario, documenti, animazioni |
-| apps-script/Code.gs | messaggi e prenotazioni |
-| assets/ | ritratto, font, loghi, librerie (GSAP, ScrollTrigger, Lenis, marked) |
+| `index.html` | Struttura semantica, meta SEO/OG (senza email in chiaro), `.journey-band`, `<dialog id="doc-confirm">`, `<dialog id="privacy-dlg">` |
+| `src/main.ts` | Bootstrap modulare, binding eventi, lingua, schede, `#drawer`, `#doc-confirm` e `#privacy-dlg` |
+| `src/data/site.ts`, `src/types.ts` | Testi bilingui tipizzati (`IT`/`EN`), 4 aree competenze (`CAF e Patronato` in voce `In corso`), 2 progetti online, 19 link ai documenti, 5 sezioni Privacy |
+| `src/modules/portrait.ts` | Ritratto WebGL (`ogl`) con messa a fuoco allo scroll, luce morbida sui bordi e parallasse minima senza movimento autonomo |
+| `src/modules/motion.ts` | Lenis + GSAP ScrollTrigger (stage pinnati desktop, flusso mobile con pillola indice, doppia elica `.journey-band` fino a fine Progetti) |
+| `src/modules/confirm.ts` | Modale `<dialog>` compatta centrata per conferme di uscita (`site` \| `mip` \| `wf`) |
+| `src/modules/contact.ts`, `emailGuard.ts`, `transitions.ts`, `lang.ts` | Contatti `mailto:`, offuscamento email a runtime (`emailGuard.ts`), calendario a schermo quasi intero (`#dlg`), View Transitions, lingua |
+| `src/styles/main.css` | Stile unico completo (Hero, Contatti, Competenze, Progetti Online uniformati, `.journey-band`, `#drawer`, `#doc-confirm`, `#privacy-dlg`) |
+| `docs-privati/copertina-linkedin.png` | Copertina LinkedIn dedicata (`1584 × 396 px`, sfondo `#E9E7E4`, bagliore bianco avatar, doppia elica e tipografia `Archivo`) |
+| `public/assets/` | `ritratto.webp`, `archivo.woff2`, `favicon.svg` (`DC`), loghi ufficiali (`mip-lockup.svg`, `wf.ico`) |
 
-Provato: caricamento nel browser senza errori; titoli interi da 320 a 1280 px in italiano; calendario e invio con server simulato; griglia orari dello script; esistenza dei 19 documenti; apertura della finestra Google di riserva.
-Non provato: script con l'account Google; resa della pagina Google incorporata; lettura dei markdown nel browser; inglese alle varie larghezze; 1920 px; tastiera; contrasto; movimento ridotto; prestazioni; anteprima social.
-
-## 5. Difetti noti
-1. Su computer c'è uno stacco netto tra apertura e Contattami.
-2. L'icona della landing è il logo di Mani in Pasta: errore, serve un'icona personale.
-3. Gli elementi nella parte bassa dello schermo restano sfocati finché non salgono.
-4. L'icona usata per Warframe (favicon.ico) è una chiave blu: da confermare.
-5. Script: eventi di un giorno intero o segnati "libero" bloccano gli orari; il limite di 4 conta solo le prenotazioni dal sito; orari fissi 9:00, 10:30, 12:00, 13:30, 15:00, 16:30; regole duplicate rispetto a Google.
-6. Script: indirizzo pubblico. Ci sono campo trappola e freno di circa 5 invii l'ora, che non fermano un abuso ostinato (inviti a email altrui). Valutare Cloudflare Turnstile, con relativa informativa.
-7. Chi scrive un messaggio non riceve copia.
-
-## 6. Lavoro pianificato e non fatto
-### A. Vite e TypeScript
-`package.json`, `tsconfig.json`, `vite.config.ts` (base "/"); codice in `src/` (main, dati tipizzati, moduli: lingua, contatti, calendario, documenti, animazioni); file statici in `public/`; librerie da npm a versione fissata. Accettazione: controllo dei tipi e build senza errori.
-### B. GitHub Actions
-`.github/workflows/deploy.yml`: checkout, Node, `npm ci`, build, upload e deploy di `dist/` su Pages; permessi pages e id-token in scrittura. In Settings > Pages scegliere "GitHub Actions". Accettazione: un push pubblica; i documenti non finiscono nel sito.
-### C. WebGL (OGL) sul ritratto
-Ritratto come texture con trasparenza; messa a fuoco all'ingresso e allo scroll; luce che segue puntatore o dito; profondità con mappa o livelli separati. Riserva: immagine normale. Ciclo fermo fuori schermo. Accettazione: fluido su telefono, nome sempre leggibile.
-### D. PDF.js
-`pdfjs-dist` caricato solo all'apertura del pannello; PDF letti da raw.githubusercontent.com (verificare CORS); sostituisce le immagini dei brand book e le versioni .md di Warframe. Accettazione: 19 documenti leggibili su telefono e computer.
-### E. View Transitions
-Oggi solo tra le due schede di contatto. Estendere a cambio lingua, pannello documenti e finestre, con riserva per browser senza supporto.
-### F. Competenze a schermata fissa
-ScrollTrigger con pin: aree e programmi si alternano. Su telefono flusso normale.
-### G. Progetti a tutta scena
-Mani in Pasta: lockup ufficiale, Lora, #B85D38 #6D8B5D #4A3226 #F6F4EE #E5A93B. Warframe: cornice Mod Card SVG a livelli con smussi a 45° (blueprint), Chakra Petch e Rajdhani, #080C12 #C5A059 #00E5FF. Oggi la cornice è semplificata.
-### H. Attivazione invio
-Passi in MAPPA_TECNICA_E_PIPELINE.md, poi un messaggio e una prenotazione reali.
-### I. Qualità e documenti
-Tavola visiva (saltata); prove elencate in "Non provato"; documenti di progetto oggi sintetici, da portare al livello di quelli degli altri progetti.
-
-## 7. Ordine consigliato
-1. A, B e difetti 1-3. 2. C ed E. 3. D e F. 4. G, H, I.
+## 5. Stato verifiche e punti aperti
+- **Verificato**: `tsc --noEmit` (`lint_applet`) e build di produzione Vite (`compile_applet`) puliti; controllati desktop (`1280×800`), mobile (`375×812`), `.journey-band`, `#cal2` / `#dlg`, `#privacy-dlg` (IT/EN con nota GDPR/GitHub Pages), form `#msg` con Web3Forms + honeypot + timer anti-fretta + non persistenza consenso, assenza email statiche in `dist/` e `index.html`, e resa di `docs-privati/copertina-linkedin.png`.
+- **Punti aperti**: nessuno al momento (tutte le funzionalità richieste sono integrate e pronte per il push).

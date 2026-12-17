@@ -50,37 +50,56 @@ export interface SiteStrings {
   subj: BiText;
   body: BiText;
   send: BiText;
+  sending: BiText;
+  sendSuccess: BiText;
+  sendError: BiText;
+  sendTooFast: BiText;
+  sendPrivacyRequired: BiText;
+  sendValidationError: BiText;
+  consentBeforeLink: BiText;
+  consentLink: BiText;
+  consentAfterLink: BiText;
+  consentAltPrefix: BiText;
   copyEmail: BiText;
   copiedShort: BiText;
   copied: BiText;
-  mailLaunch: BiText;
   pre: BiText;
   facts: BiText;
   ai: BiText;
-  privacy: BiText;
   note: BiText;
   newtab: BiText;
   close: BiText;
-  back: BiText;
-  docLoading: BiText;
-  docError: BiText;
-  docPage: BiText;
+  docLeaveTitle: BiText;
+  docLeaveMsg: BiText;
+  docLeaveGo: BiText;
+  extSiteTitle: BiText;
+  extProjectSiteTitle: BiText;
+  extProjectRepoTitle: BiText;
+  extProjectSiteMsg: BiText;
+  extProjectRepoMsg: BiText;
+  extLinkedinMsg: BiText;
+  extLinkedinGo: BiText;
+  extCalendarMsg: BiText;
+  extCalendarGo: BiText;
+  cancel: BiText;
   docFeatured: BiText;
   docArchive: BiText;
   calHint: BiText;
   calLoading: BiText;
   calFallback: BiText;
+  privacyBtn: BiText;
+  privacyTitle: BiText;
+  privacySections: readonly { heading: BiText; text: BiText }[];
+  privacyFootnote: BiText;
 }
 
 export interface SiteData {
-  email: string;
   linkedin: string;
   booking: string;
   bookingShort: string;
+  web3formsKey: string;
   showNote: boolean;
   t: SiteStrings;
   areas: readonly SkillArea[];
   projects: readonly Project[];
 }
-
-export type FallbackBrandBookPages = Record<string, readonly string[]>;

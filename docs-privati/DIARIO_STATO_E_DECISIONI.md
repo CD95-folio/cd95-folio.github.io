@@ -1,8 +1,17 @@
 # DIARIO STATO E DECISIONI
 
-1. Sito statico compilato con Vite + TypeScript e pubblicato su GitHub Pages via GitHub Actions.
-2. Italiano e inglese con selettore e View Transitions.
-3. Contattami prima di competenze e progetti.
-4. Scartata l'integrazione diretta con Google Apps Script / Calendar API personale per sicurezza. Calendario Google ufficiale incorporato on-demand nella scheda; invio email locale (`mailto:` + copia indirizzo) senza esporre API personali, in attesa di eventuale provider esterno dedicato.
-5. Aggiunta competenza Team Lead (analisi situazione operativa, coordinamento, KPI, punti di forza e training mirato).
-6. Sostituito il logo provvisorio con monogramma personale `DC` in stile Archivo.
+1. Sito statico compilato con Vite + TypeScript e pubblicato su GitHub Pages via GitHub Actions (`.github/workflows/deploy.yml`).
+2. Italiano e inglese con selettore `.lang` persistente allo scroll (fisso in alto a destra, senza collisioni su mobile) e View Transitions.
+3. Contattami posizionato subito dopo l'apertura, prima di Competenze e Progetti Online.
+4. Scartata l'integrazione diretta con Google Apps Script / Calendar API personale per sicurezza. Calendario Google ufficiale incorporato on-demand nella scheda; invio email locale (`mailto:` + copia indirizzo con honeypot anti-bot lato client) senza esporre API personali, in attesa di eventuale provider esterno dedicato (es. Formspree/Web3Forms + Turnstile).
+5. Riorganizzate le Competenze in 4 aree reali e verificabili (Amministrazione/SAP FI-CO, Software/CAD 2D-3D/Hardware, Comunicazione/Team Lead/Social Media, AI/Creazioni Digitali/Roboflow) con attenzione alla credibilità professionale.
+6. Ritratto WebGL (`ogl`) configurato con luce radiale più netta sui bordi e tenue al centro, parallasse minima al puntatore/tocco e **assenza totale di movimento autonomo a riposo**.
+7. Sostituito il vecchio lettore PDF/Markdown interno (rimossi `pdfjs-dist`, `marked`, `dompurify` e `public/assets/bb/`) con reindirizzamento diretto su GitHub: riduce il peso del bundle ed evita duplicati obsoleti fuori dai rispettivi repository.
+8. Introdotto `#drawer` interamente tematizzato sul progetto aperto (`mip` o `wf`) e modale di conferma uscita `<dialog id="doc-confirm">` compatto al centro dello schermo (`mip`, `wf` o `site`), applicato a documenti, visite ai siti, repository GitHub, LinkedIn e link esterni del calendario per evitare clic accidentali verso l'esterno.
+9. Uniformata la struttura della sezione **Progetti Online** in desktop con stage affiancato pinnato (`01 / 02`), stessa larghezza di cornice e griglia a 4 righe su entrambi i progetti, e scala visiva equivalente per i due lockup (omettendo il testo duplicato sotto il logo di `Mani in Pasta`).
+10. Sostituito il logo provvisorio con monogramma personale `DC` in stile Archivo.
+11. Separata la formazione **CAF e Patronato** in una voce dedicata (`In corso`) esclusivamente dentro `Competenze`, per distinguere formazione attuale ed esperienze consolidate.
+12. Sostituito l'iframe calendario inline compresso con apertura a schermo quasi intero in `<dialog id="dlg">` tramite il pulsante `Prenota una call` accanto ad `Apri in una nuova scheda`, e posizionato l'indicatore di scorrimento a doppia elica animata sul margine sinistro libero fino al termine di `Progetti Online`.
+13. Eliminata l'esposizione statica dell'indirizzo email da `index.html` (JSON-LD, footer, `<noscript>`) e dal bundle JS compilato tramite `src/modules/emailGuard.ts` (decodifica a runtime a costo 0) e spostata l'informativa in `<dialog id="privacy-dlg">` apribile dal footer e dal modulo, includendo hosting GitHub Pages su dominio gratuito `github.io` e nota GDPR/anti-abuso.
+14. Generata in `docs-privati/copertina-linkedin.png` (`1584 × 396 px`) la copertina LinkedIn dedicata con sfondo caldo neutro `#E9E7E4`, bagliore bianco diffuso dietro l'avatar e doppia elica coordinata al sito.
+15. Integrata API gratuita **Web3Forms** nel modulo `Scrivimi` senza captcha invasivi: doppio honeypot non autocompilabile (`hp_x9q_verify` + `botcheck`), autocompilazione sbloccata sui campi reali con controllo anti-fretta lato client (4s), presa visione Privacy mai salvata né pre-spuntata e link alternativo a LinkedIn.

@@ -31,7 +31,6 @@
         "@type": "Person",
         "name": "Daniele Celestino",
         "url": "https://cd95-folio.github.io/",
-        "email": "mailto:daniele.celestino.1995@gmail.com",
         "jobTitle": "Administrative Professional — IT, Process & Digital Support",
         "sameAs": [
           "https://www.linkedin.com/in/daniele-celestino-665a5a416",
@@ -58,11 +57,12 @@
         <a href="#profilo" data-t="profile"></a>
         <a href="#progetti" data-t="projects"></a>
       </nav>
-      <div class="lang">
-        <button type="button" data-lang="it" lang="it">IT</button>
-        <button type="button" data-lang="en" lang="en">EN</button>
-      </div>
     </header>
+
+    <div class="lang" aria-label="Lingua">
+      <button type="button" data-lang="it" lang="it">IT</button>
+      <button type="button" data-lang="en" lang="en">EN</button>
+    </div>
 
     <div class="scroll-progress" aria-hidden="true"><span></span></div>
     <nav class="scroll-nav" aria-label="Posizione nella pagina">
@@ -103,14 +103,21 @@
           <a data-linkedin target="_blank" rel="noopener">LinkedIn</a>
         </div>
 
-        <form id="msg" class="pane">
-          <input name="name" required data-p="name" autocomplete="name" />
-          <input name="email" type="email" required data-p="mailf" autocomplete="email" />
-          <input name="subject" required data-p="subj" />
-          <textarea name="message" rows="5" required data-p="body"></textarea>
-          <input name="web" class="trap" tabindex="-1" autocomplete="off" />
+        <form id="msg" class="pane" autocomplete="on" novalidate>
+          <input name="name" required maxlength="120" data-p="name" autocomplete="name" />
+          <input name="email" type="email" required maxlength="160" data-p="mailf" autocomplete="email" />
+          <input name="subject" required maxlength="200" data-p="subj" autocomplete="on" />
+          <textarea name="message" rows="5" required maxlength="5000" data-p="body" autocomplete="on"></textarea>
+          <input type="text" name="hp_x9q_verify" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <input type="checkbox" name="botcheck" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <div class="msg-consent">
+            <input type="checkbox" id="msg-privacy-check" name="privacy_consent" required autocomplete="off" />
+            <label for="msg-privacy-check">
+              <span data-t="consentBeforeLink"></span><button type="button" class="inline-link-btn" id="msg-privacy-open" data-t="consentLink"></button><span data-t="consentAfterLink"></span><span data-t="consentAltPrefix"></span><a class="inline-link" data-linkedin target="_blank" rel="noopener">LinkedIn</a>.
+            </label>
+          </div>
           <div class="msg-actions">
-            <button type="submit" class="btn main" data-t="send"></button>
+            <button type="submit" class="btn main" id="msg-submit" data-t="send"></button>
             <button type="button" class="btn" id="copy-email" data-t="copyEmail"></button>
           </div>
           <output role="status" aria-live="polite"></output>
@@ -119,18 +126,11 @@
         <div id="cal2" class="pane" hidden>
           <p class="cal-hint" data-t="calHint"></p>
           <p class="cal-note" data-t="note" id="note2"></p>
-          <p id="cal-loading" class="cal-loading" data-t="calLoading" hidden></p>
-          <p id="cal-fallback-note" class="cal-fallback" data-t="calFallback" hidden></p>
-          <iframe
-            id="cal-inline"
-            class="cal-frame"
-            title="Google Calendar"
-            loading="lazy"
-          ></iframe>
           <div class="cal-actions">
+            <button type="button" class="btn main" data-book data-t="book"></button>
             <a
               id="newtab-inline"
-              class="btn main"
+              class="btn"
               target="_blank"
               rel="noopener"
               data-t="newtab"
@@ -139,30 +139,150 @@
         </div>
       </section>
 
-      <section class="areas" id="profilo">
-        <div class="areas-stage">
-          <div class="areas-nav">
-            <h2 data-t="areas"></h2>
-            <div class="areas-tabs" id="areas-tabs" role="tablist"></div>
-          </div>
-          <div class="areas-panels" id="areas"></div>
-        </div>
-      </section>
+      <div class="journey-band">
+        <div class="journey-bg-track" aria-hidden="true">
+          <div class="journey-bg">
+            <svg
+              class="journey-svg"
+              viewBox="0 0 110 900"
+              preserveAspectRatio="xMidYMid slice"
+              fill="none"
+            >
+              <defs>
+                <linearGradient id="journey-grad-a" x1="0" y1="85" x2="0" y2="805" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#3157D5" />
+                  <stop offset="46%" stop-color="#4B74EB" />
+                  <stop offset="72%" stop-color="#B85D38" />
+                  <stop offset="100%" stop-color="#00A6C4" />
+                </linearGradient>
 
-      <section class="work" id="progetti">
-        <h2 data-t="work"></h2>
-        <div id="projects"></div>
-      </section>
+                <linearGradient id="journey-grad-b" x1="0" y1="85" x2="0" y2="805" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#151925" stop-opacity="0.72" />
+                  <stop offset="48%" stop-color="#2D427D" stop-opacity="0.78" />
+                  <stop offset="74%" stop-color="#5E4032" stop-opacity="0.78" />
+                  <stop offset="100%" stop-color="#B38A3F" stop-opacity="0.88" />
+                </linearGradient>
+
+                <filter id="journey-depth" x="-50%" y="-5%" width="200%" height="110%">
+                  <feDropShadow dx="0" dy="2.5" stdDeviation="2.2" flood-color="#151925" flood-opacity="0.22" />
+                </filter>
+
+                <radialGradient id="journey-tip-glow">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
+                  <stop offset="45%" stop-color="#7EA2FF" stop-opacity="0.65" />
+                  <stop offset="100%" stop-color="#3157D5" stop-opacity="0" />
+                </radialGradient>
+
+                <mask id="journey-reveal-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="110" height="900">
+                  <rect id="journey-mask-rect" x="0" y="0" width="110" height="85" fill="#ffffff" />
+                </mask>
+              </defs>
+
+              <!-- Traccia base discreta della mappa (solo guida sottile nella fascia laterale) -->
+              <path
+                class="journey-rail-ghost"
+                d="M 56 85 C 75 121, 75 169, 56 205 S 37 289, 56 325 S 75 409, 56 445 S 37 529, 56 565 S 75 649, 56 685 S 37 769, 56 805"
+              />
+              <path
+                class="journey-rail-ghost"
+                d="M 56 85 C 37 121, 37 169, 56 205 S 75 289, 56 325 S 37 409, 56 445 S 75 529, 56 565 S 37 649, 56 685 S 75 769, 56 805"
+              />
+
+              <!-- Doppia elica con ombra e sfumatura progressiva -->
+              <g filter="url(#journey-depth)">
+                <path
+                  class="journey-line journey-line--b"
+                  d="M 56 85 C 37 121, 37 169, 56 205 S 75 289, 56 325 S 37 409, 56 445 S 75 529, 56 565 S 37 649, 56 685 S 75 769, 56 805"
+                />
+                <path
+                  class="journey-line journey-line--a"
+                  d="M 56 85 C 75 121, 75 169, 56 205 S 37 289, 56 325 S 75 409, 56 445 S 37 529, 56 565 S 75 649, 56 685 S 37 769, 56 805"
+                />
+              </g>
+
+              <!-- Flusso luminoso continuo animato lungo la parte già percorsa -->
+              <g mask="url(#journey-reveal-mask)">
+                <path
+                  class="journey-shimmer journey-shimmer--b"
+                  d="M 56 85 C 37 121, 37 169, 56 205 S 75 289, 56 325 S 37 409, 56 445 S 75 529, 56 565 S 37 649, 56 685 S 75 769, 56 805"
+                />
+                <path
+                  class="journey-shimmer journey-shimmer--a"
+                  d="M 56 85 C 75 121, 75 169, 56 205 S 37 289, 56 325 S 75 409, 56 445 S 37 529, 56 565 S 75 649, 56 685 S 37 769, 56 805"
+                />
+              </g>
+
+              <!-- Punti luce in avanzamento sulle due punte -->
+              <g class="journey-head journey-head--b" transform="translate(56 85)">
+                <circle r="7.5" fill="url(#journey-tip-glow)" />
+                <circle r="2.2" fill="#151925" />
+              </g>
+              <g class="journey-head journey-head--a" transform="translate(56 85)">
+                <circle r="9" fill="url(#journey-tip-glow)" />
+                <circle r="2.6" fill="#3157D5" />
+              </g>
+
+              <!-- Micro-tacche di tappa discrete (4 Competenze + 2 Progetti Online), rimovibili singolarmente -->
+              <g class="journey-milestones">
+                <g class="journey-tick" data-at="0.08" transform="translate(14 145)">
+                  <line x1="0" y1="0" x2="11" y2="0" />
+                  <circle cx="15" cy="0" r="2" />
+                </g>
+                <g class="journey-tick" data-at="0.23" transform="translate(14 265)">
+                  <line x1="0" y1="0" x2="11" y2="0" />
+                  <circle cx="15" cy="0" r="2" />
+                </g>
+                <g class="journey-tick" data-at="0.39" transform="translate(14 385)">
+                  <line x1="0" y1="0" x2="11" y2="0" />
+                  <circle cx="15" cy="0" r="2" />
+                </g>
+                <g class="journey-tick" data-at="0.54" transform="translate(14 505)">
+                  <line x1="0" y1="0" x2="11" y2="0" />
+                  <circle cx="15" cy="0" r="2" />
+                </g>
+                <g class="journey-tick journey-tick--project" data-at="0.72" transform="translate(14 645)">
+                  <line x1="0" y1="0" x2="13" y2="0" />
+                  <circle cx="17" cy="0" r="2.4" />
+                </g>
+                <g class="journey-tick journey-tick--project" data-at="0.90" transform="translate(14 765)">
+                  <line x1="0" y1="0" x2="13" y2="0" />
+                  <circle cx="17" cy="0" r="2.4" />
+                </g>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <section class="areas" id="profilo">
+          <div class="areas-stage">
+            <div class="areas-nav">
+              <h2 data-t="areas"></h2>
+              <div class="areas-tabs" id="areas-tabs" role="tablist"></div>
+            </div>
+            <div class="areas-panels" id="areas"></div>
+          </div>
+        </section>
+
+        <section class="work" id="progetti">
+          <div class="work-stage">
+            <div class="work-nav">
+              <h2 data-t="work"></h2>
+              <div class="work-tabs" id="work-tabs" role="tablist"></div>
+            </div>
+            <div class="work-panels" id="projects"></div>
+          </div>
+        </section>
+      </div>
     </main>
 
     <footer>
-      <p class="footer-direct">
-        <button type="button" id="footer-copy-email" class="footer-email">
-          daniele.celestino.1995@gmail.com
-        </button>
-      </p>
+      <div class="footer-top">
+        <p class="footer-direct">
+          <button type="button" id="footer-copy-email" class="footer-email" aria-label="Copia email"></button>
+        </p>
+        <button type="button" id="privacy-open" class="footer-privacy-btn" data-t="privacyBtn"></button>
+      </div>
       <p data-t="ai"></p>
-      <p data-t="privacy"></p>
     </footer>
 
     <dialog id="dlg">
@@ -171,8 +291,12 @@
         <button type="button" class="btn" id="x" data-t="close"></button>
       </div>
       <p id="note" data-t="note"></p>
+      <p id="cal-loading" class="cal-loading" data-t="calLoading" hidden></p>
+      <p id="cal-fallback-note" class="cal-fallback" data-t="calFallback" hidden></p>
       <iframe id="cal" title="Google Calendar"></iframe>
-      <a id="newtab" target="_blank" rel="noopener" data-t="newtab"></a>
+      <div class="dlg-foot">
+        <a id="newtab" class="btn" target="_blank" rel="noopener" data-t="newtab"></a>
+      </div>
     </dialog>
 
     <div class="fab-dock" aria-label="Contatti rapidi">
@@ -219,9 +343,36 @@
       <div id="doc"></div>
     </aside>
 
+    <dialog id="doc-confirm" class="doc-confirm" aria-labelledby="doc-confirm-title">
+      <div class="doc-confirm-head">
+        <h3 id="doc-confirm-title"></h3>
+        <button type="button" class="doc-confirm-x" id="doc-confirm-x">×</button>
+      </div>
+      <p id="doc-confirm-msg" class="doc-confirm-msg"></p>
+      <div class="doc-confirm-actions">
+        <button type="button" class="btn doc-confirm-cancel" id="doc-confirm-cancel"></button>
+        <a
+          id="doc-confirm-go"
+          class="btn main doc-confirm-go"
+          target="_blank"
+          rel="noopener noreferrer"
+        ></a>
+      </div>
+    </dialog>
+
+    <dialog id="privacy-dlg" class="doc-confirm privacy-dlg" data-theme="site" aria-labelledby="privacy-dlg-title">
+      <div class="doc-confirm-head">
+        <h3 id="privacy-dlg-title" data-t="privacyTitle"></h3>
+        <button type="button" class="doc-confirm-x" id="privacy-dlg-x">×</button>
+      </div>
+      <div id="privacy-dlg-body" class="privacy-dlg-body"></div>
+      <div class="doc-confirm-actions">
+        <button type="button" class="btn main doc-confirm-go" id="privacy-dlg-close" data-t="close"></button>
+      </div>
+    </dialog>
+
     <noscript>
       <p>
-        <a href="mailto:daniele.celestino.1995@gmail.com">Email</a>
         <a href="https://www.linkedin.com/in/daniele-celestino-665a5a416">LinkedIn</a>
       </p>
     </noscript>

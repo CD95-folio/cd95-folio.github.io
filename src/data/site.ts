@@ -1,11 +1,11 @@
-import type { BiText, FallbackBrandBookPages, Lang, SiteData } from '../types';
+import type { BiText, Lang, SiteData } from '../types';
 
 export const SITE: SiteData = {
-  email: 'daniele.celestino.1995@gmail.com',
   linkedin: 'https://www.linkedin.com/in/daniele-celestino-665a5a416',
   booking:
     'https://calendar.google.com/calendar/appointments/schedules/AcZssZ1XTg6nj2wSeMH4GbYut74DJLbS-IVPiJMWTLuQHzn0SiN25RP1DY5pji9qJ5_jV1QjRiCswrVT?gv=true',
   bookingShort: 'https://calendar.app.google/MXSQZmf9hXD7bAKeA',
+  web3formsKey: '12e83677-2bc6-4a80-bc2b-2db4a21e8dc4',
   showNote: true,
   t: {
     skip: ['Vai al contenuto', 'Skip to content'],
@@ -27,7 +27,7 @@ export const SITE: SiteData = {
     write: ['Scrivimi', 'Email me'],
     book: ['Prenota una call', 'Book a call'],
     areas: ['Competenze', 'Skills'],
-    work: ['Progetti online', 'Live projects'],
+    work: ['Progetti Online', 'Online Projects'],
     visit: ['Visita il sito', 'Visit site'],
     docs: ['Documenti', 'Documents'],
     end: ['Contattami', 'Contact me'],
@@ -36,16 +36,43 @@ export const SITE: SiteData = {
     mailf: ['La tua email', 'Your email'],
     subj: ['Oggetto', 'Subject'],
     body: ['Messaggio', 'Message'],
-    send: ['Apri email pronta', 'Open email draft'],
+    send: ['Invia messaggio', 'Send message'],
+    sending: ['Invio in corso…', 'Sending…'],
+    sendSuccess: [
+      'Messaggio inviato correttamente! Grazie per avermi scritto, ti risponderò il prima possibile.',
+      'Message sent successfully! Thank you for writing, I will get back to you as soon as possible.',
+    ],
+    sendError: [
+      'Invio automatico non riuscito al momento. Puoi usare «Copia email» qui accanto o contattarmi su LinkedIn.',
+      'Automatic delivery failed right now. You can use “Copy email” next to this button or contact me on LinkedIn.',
+    ],
+    sendTooFast: [
+      'Attendi qualche secondo prima di inviare (controllo anti-bot automatico).',
+      'Please wait a few seconds before sending (automatic anti-bot check).',
+    ],
+    sendPrivacyRequired: [
+      'Spunta la casella di presa visione dell’Informativa Privacy prima di inviare.',
+      'Please tick the Privacy Notice box before sending.',
+    ],
+    sendValidationError: [
+      'Compila tutti i campi richiesti con un indirizzo email valido.',
+      'Please fill in all required fields with a valid email address.',
+    ],
+    consentBeforeLink: ['Ho preso visione dell’', 'I have read the '],
+    consentLink: ['Informativa Privacy', 'Privacy Notice'],
+    consentAfterLink: [
+      ' (i dati inseriti saranno usati solo per rispondere alla tua richiesta).',
+      ' (your entered details will only be used to reply to your inquiry).',
+    ],
+    consentAltPrefix: [
+      ' In alternativa puoi scrivermi su ',
+      ' Alternatively, you can message me on ',
+    ],
     copyEmail: ['Copia email', 'Copy email'],
     copiedShort: ['Copiato!', 'Copied!'],
     copied: [
-      'Indirizzo copiato: daniele.celestino.1995@gmail.com',
-      'Address copied: daniele.celestino.1995@gmail.com',
-    ],
-    mailLaunch: [
-      'Apertura del client email con testo pronto (così ti resta copia inviata). Se non si apre, scrivimi a daniele.celestino.1995@gmail.com',
-      'Opening your email app with the draft ready (so you keep a sent copy). If it does not open, email me at daniele.celestino.1995@gmail.com',
+      'Indirizzo copiato: {email}',
+      'Address copied: {email}',
     ],
     pre: [
       'Buongiorno Daniele, ho visto il tuo profilo e vorrei parlarti di ',
@@ -59,23 +86,40 @@ export const SITE: SiteData = {
       'La mia foto è modificata con l’intelligenza artificiale a partire da scatti originali. Il sito è nato con l’aiuto di strumenti di intelligenza artificiale, guidati da me, e si basa su informazioni reali.',
       'My photo was edited with artificial intelligence, starting from original shots. This site was built with the help of AI tools, guided by me, and is based on real information.',
     ],
-    privacy: [
-      'Questo sito non usa cookie né tracciamento; salva solo la lingua scelta nel tuo browser. Google viene caricato solo se apri il calendario, con la sua informativa.',
-      'This site uses no cookies or tracking; it only stores your language choice in your browser. Google loads only if you open the calendar, under its own privacy policy.',
-    ],
     note: [
       'Prima di prenotare: ogni slot è tempo riservato a te. Prenota solo se hai la certezza di esserci; in caso di imprevisto, annulla il prima possibile dal link nell’email di conferma.',
       'Before you book: each slot is time set aside just for you. Please book only if you’re sure you can make it; if something unexpected comes up, cancel as soon as possible using the link in your confirmation email.',
     ],
     newtab: ['Apri in una nuova scheda', 'Open in a new tab'],
     close: ['Chiudi', 'Close'],
-    back: ['Indietro', 'Back'],
-    docLoading: ['Caricamento documento…', 'Loading document…'],
-    docError: [
-      'Anteprima non disponibile in questo momento. Puoi aprire il documento su GitHub.',
-      'Preview unavailable right now. You can open the document on GitHub.',
+    docLeaveTitle: ['Apertura documento su GitHub', 'Opening document on GitHub'],
+    docLeaveMsg: [
+      'Stai per lasciare questo sito per aprire «{doc}» su GitHub. Vuoi continuare?',
+      'You are about to leave this site to open “{doc}” on GitHub. Do you want to continue?',
     ],
-    docPage: ['Pagina', 'Page'],
+    docLeaveGo: ['Continua su GitHub', 'Open on GitHub'],
+    extSiteTitle: ['Uscita dal sito', 'Leaving this site'],
+    extProjectSiteTitle: ['Apertura sito esterno', 'Opening external site'],
+    extProjectRepoTitle: ['Apertura repository su GitHub', 'Opening repository on GitHub'],
+    extProjectSiteMsg: [
+      'Stai per lasciare questo sito per visitare «{name}» su {host}. Vuoi continuare?',
+      'You are about to leave this site to visit “{name}” at {host}. Do you want to continue?',
+    ],
+    extProjectRepoMsg: [
+      'Stai per lasciare questo sito per aprire il repository di «{name}» su GitHub. Vuoi continuare?',
+      'You are about to leave this site to open the “{name}” repository on GitHub. Do you want to continue?',
+    ],
+    extLinkedinMsg: [
+      'Stai per lasciare questo sito per aprire il profilo LinkedIn. Vuoi continuare?',
+      'You are about to leave this site to open the LinkedIn profile. Do you want to continue?',
+    ],
+    extLinkedinGo: ['Continua su LinkedIn', 'Open LinkedIn'],
+    extCalendarMsg: [
+      'Stai per lasciare questo sito per aprire Google Calendar in una nuova scheda. Vuoi continuare?',
+      'You are about to leave this site to open Google Calendar in a new tab. Do you want to continue?',
+    ],
+    extCalendarGo: ['Continua su Google Calendar', 'Open Google Calendar'],
+    cancel: ['Annulla', 'Cancel'],
     docFeatured: ['Documenti principali', 'Key documents'],
     docArchive: ['Archivio tecnico', 'Technical archive'],
     calHint: [
@@ -86,6 +130,56 @@ export const SITE: SiteData = {
     calFallback: [
       'Il calendario incorporato sta impiegando più del previsto o è bloccato dal browser: usa «Apri in una nuova scheda».',
       'The embedded calendar is taking longer than expected or was blocked by your browser: use “Open in a new tab”.',
+    ],
+    privacyBtn: ['Privacy e informativa', 'Privacy & Notice'],
+    privacyTitle: ['Informativa Privacy', 'Privacy Notice'],
+    privacySections: [
+      {
+        heading: ['Titolare e natura del sito', 'Data controller & site purpose'],
+        text: [
+          'Sito personale informativo di Daniele Celestino. Non vende servizi, non profila gli utenti e non archivia dati personali su database proprietari.',
+          'Personal portfolio of Daniele Celestino. It sells no services, performs no user profiling, and stores no personal data on proprietary databases.',
+        ],
+      },
+      {
+        heading: ['Hosting e infrastruttura (GitHub Pages)', 'Hosting & infrastructure (GitHub Pages)'],
+        text: [
+          'Il sito statico è ospitato tramite GitHub Pages (GitHub, Inc.) sfruttando il dominio gratuito github.io. Per esigenze di sicurezza e funzionamento della rete, GitHub può registrare dati tecnici di connessione (es. indirizzo IP) nei propri log secondo la GitHub Privacy Statement.',
+          'This static website is hosted on GitHub Pages (GitHub, Inc.) using its free github.io domain. For network operation and security, GitHub may log technical connection metadata (such as IP addresses) under the GitHub Privacy Statement.',
+        ],
+      },
+      {
+        heading: ['Modulo «Scrivimi» e protezione email', 'Contact form & email protection'],
+        text: [
+          'I dati inseriti nel modulo (nome, email, oggetto e messaggio) vengono trasmessi in HTTPS tramite l’API gratuita Web3Forms esclusivamente per recapitare e gestire la risposta alla tua richiesta. Non è attivo alcun captcha invasivo: la protezione si basa su campi trappola honeypot e timer anti-fretta lato client. La casella di presa visione non viene salvata né mantenuta al ricaricamento della pagina. L’indirizzo email nel footer è inoltre protetto lato client con offuscamento contro i bot.',
+          'Form details (name, email, subject, and message) are sent over HTTPS through the free Web3Forms API solely to deliver and reply to your inquiry. No intrusive captcha is used: protection relies on honeypot traps and a client-side anti-rush delay. The privacy acknowledgement box is never saved or persisted across page reloads. The footer email address is also client-obfuscated against scraper bots.',
+        ],
+      },
+      {
+        heading: ['Cookie e memoria del browser', 'Cookies & local storage'],
+        text: [
+          'Questo sito non utilizza cookie di tracciamento, profilazione o analytics. Salva unicamente la lingua scelta (IT / EN) nel localStorage del tuo browser.',
+          'This site uses no tracking, profiling, or analytics cookies. It only stores your chosen language (IT / EN) in your browser localStorage.',
+        ],
+      },
+      {
+        heading: ['Servizi e collegamenti esterni', 'Third-party services & external links'],
+        text: [
+          'Google Calendar viene caricato solo quando apri la finestra di prenotazione. I collegamenti esterni (LinkedIn, GitHub e siti dei progetti) richiedono conferma esplicita prima dell’uscita e seguono le rispettive informative.',
+          'Google Calendar loads only when you open the booking dialog. External links (LinkedIn, GitHub, and project sites) require explicit confirmation before leaving and follow their own privacy policies.',
+        ],
+      },
+      {
+        heading: ['Trasparenza AI e contenuti', 'AI transparency'],
+        text: [
+          'La foto profilo è stata ritoccata con strumenti AI a partire da scatti originali. Il sito è realizzato con supporto AI guidato direttamente su dati reali.',
+          'The portrait photo was edited with AI starting from original shots. This website was built with AI tools directly guided on factual information.',
+        ],
+      },
+    ],
+    privacyFootnote: [
+      'Nota di responsabilità, anti-abuso e GDPR: questo sito integra il servizio esterno Web3Forms (piano gratuito) e l’hosting GitHub Pages nei limiti delle rispettive infrastrutture tecniche. Il modulo applica controlli anti-abuso (honeypot non autocompilabile, attesa minima di compilazione e validazione lunghezze); l’eventuale abuso automatizzato o invio di dati non pertinenti resta sotto la responsabilità del mittente. In base al GDPR (Reg. UE 2016/679), puoi richiedere accesso o cancellazione della corrispondenza scrivendo all’indirizzo indicato nel footer.',
+      'Responsibility, anti-abuse & GDPR notice: this site integrates Web3Forms (free tier) and GitHub Pages within their respective infrastructure limits. The form enforces anti-abuse controls (non-autofillable honeypot, minimum completion delay, and input length limits); automated abuse or unsolicited data remains the sender’s responsibility. Under the GDPR (EU Reg. 2016/679), you may request access to or deletion of email correspondence via the footer address.',
     ],
   },
   areas: [
@@ -102,12 +196,16 @@ export const SITE: SiteData = {
           'General accounting and postings in SAP FI-CO',
         ],
         [
-          'Operatore buste paga e contributi, amministrazione del personale, CAF e Patronato',
-          'Payroll and social security operator, HR administration, tax and welfare practices (CAF/Patronato)',
+          'Operatore buste paga e contributi, amministrazione del personale',
+          'Payroll and social security operator, HR administration',
         ],
         [
           'Precisione, organizzazione e cura nel dettaglio con Pacchetto Office e gestionali',
           'Precision, organisation and attention to detail across Office suite and management software',
+        ],
+        [
+          'In corso: formazione per CAF e Patronato',
+          'In progress: CAF and Patronato training',
         ],
       ],
     },
@@ -310,11 +408,6 @@ export const SITE: SiteData = {
       ],
     },
   ],
-};
-
-export const FALLBACK_BRAND_PAGES: FallbackBrandBookPages = {
-  mip: Array.from({ length: 38 }, (_, i) => `assets/bb/mip-${String(i + 1).padStart(2, '0')}.jpg`),
-  wf: Array.from({ length: 7 }, (_, i) => `assets/bb/wf-${i + 1}.jpg`),
 };
 
 export const tr = (value: BiText, lang: Lang): string => value[lang === 'it' ? 0 : 1];

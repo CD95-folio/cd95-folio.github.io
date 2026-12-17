@@ -1,5 +1,7 @@
 import { SITE, tr } from '../data/site';
 import type { Lang } from '../types';
+import { openExternalConfirm } from './confirm';
+import { getContactEmail, injectContactEmail } from './emailGuard';
 import { refreshMotion, setScrollLocked } from './motion';
 import { withViewTransition } from './transitions';
 
@@ -19,6 +21,32 @@ function flashCopied(btn: HTMLButtonElement, label: string, restoreText: string)
   btn.dataset.copyTimer = String(timer);
 }
 
+async function copyTextWithFallback(text: string): Promise<boolean> {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fallback below when Clipboard API is restricted
+    }
+  }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch {
+    ok = false;
+  }
+  ta.remove();
+  return ok;
+}
+
 export interface ContactController {
   activateTab: (targetTab: 'msg' | 'cal') => void;
 }
@@ -27,7 +55,6 @@ export function initContact(getLang: () => Lang): ContactController {
   const tabButtons = document.querySelectorAll<HTMLButtonElement>('[data-tab]');
   const msgForm = document.getElementById('msg') as HTMLFormElement;
   const calPane = document.getElementById('cal2') as HTMLElement;
-  const calEmbedFrame = document.getElementById('cal-inline') as HTMLIFrameElement;
   const calLoadingEl = document.getElementById('cal-loading') as HTMLElement | null;
   const calFallbackEl = document.getElementById('cal-fallback-note') as HTMLElement | null;
   const copyBtn = document.getElementById('copy-email') as HTMLButtonElement | null;
@@ -41,15 +68,37 @@ export function initContact(getLang: () => Lang): ContactController {
   const noteEl = document.getElementById('note') as HTMLElement;
   const noteInlineEl = document.getElementById('note2') as HTMLElement;
 
+  const decodedEmail = getContactEmail();
+  if (footerCopyBtn) {
+    footerCopyBtn.textContent = decodedEmail;
+  }
+
   newTabLink.href = SITE.bookingShort;
   if (inlineNewTabLink) inlineNewTabLink.href = SITE.bookingShort;
+  [newTabLink, inlineNewTabLink].forEach((anchor) => {
+    anchor?.addEventListener('click', (e) => {
+      e.preventDefault();
+      const lang = getLang();
+      openExternalConfirm({
+        theme: 'site',
+        title: tr(SITE.t.extSiteTitle, lang),
+        message: tr(SITE.t.extCalendarMsg, lang),
+        cancelLabel: tr(SITE.t.cancel, lang),
+        confirmLabel: tr(SITE.t.extCalendarGo, lang),
+        closeAriaLabel: tr(SITE.t.close, lang),
+        url: SITE.bookingShort,
+        triggerEl: anchor,
+      });
+    });
+  });
+
   noteEl.hidden = !SITE.showNote;
   noteInlineEl.hidden = !SITE.showNote;
 
   let calLoadTimer: number | undefined;
   let calLoaded = false;
 
-  calEmbedFrame.addEventListener('load', () => {
+  dlgCal.addEventListener('load', () => {
     calLoaded = true;
     if (calLoadTimer !== undefined) {
       window.clearTimeout(calLoadTimer);
@@ -59,7 +108,7 @@ export function initContact(getLang: () => Lang): ContactController {
     if (calFallbackEl) calFallbackEl.hidden = true;
   });
 
-  calEmbedFrame.addEventListener('error', () => {
+  dlgCal.addEventListener('error', () => {
     if (calLoadTimer !== undefined) {
       window.clearTimeout(calLoadTimer);
       calLoadTimer = undefined;
@@ -68,11 +117,11 @@ export function initContact(getLang: () => Lang): ContactController {
     if (calFallbackEl) calFallbackEl.hidden = false;
   });
 
-  const ensureInlineCalendarLoaded = () => {
-    if (!calEmbedFrame.getAttribute('src')) {
+  const ensureDialogCalendarLoaded = () => {
+    if (!dlgCal.getAttribute('src')) {
       if (calLoadingEl) calLoadingEl.hidden = false;
       if (calFallbackEl) calFallbackEl.hidden = true;
-      calEmbedFrame.src = SITE.booking;
+      dlgCal.src = SITE.booking;
 
       calLoadTimer = window.setTimeout(() => {
         if (!calLoaded) {
@@ -91,10 +140,32 @@ export function initContact(getLang: () => Lang): ContactController {
       msgForm.hidden = targetTab !== 'msg';
       calPane.hidden = targetTab !== 'cal';
     });
-    if (targetTab === 'cal') {
-      ensureInlineCalendarLoaded();
-    }
     setTimeout(refreshMotion, 250);
+  };
+
+  const msgSubmitBtn = document.getElementById('msg-submit') as HTMLButtonElement | null;
+  const privacyCheck = document.getElementById('msg-privacy-check') as HTMLInputElement | null;
+  const msgTextarea = msgForm.querySelector('textarea') as HTMLTextAreaElement | null;
+
+  const MIN_SUBMIT_DELAY_MS = 4000;
+  const WEB3FORMS_URL = 'https://api.web3forms.com/submit';
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  let formArmedAt = Date.now();
+  let isSubmitting = false;
+
+  const resetConsentState = () => {
+    if (privacyCheck) privacyCheck.checked = false;
+  };
+  resetConsentState();
+  window.addEventListener('pageshow', resetConsentState);
+
+  const setOutputStatus = (
+    text: string,
+    tone: 'neutral' | 'success' | 'warn' | 'error' = 'neutral',
+  ) => {
+    msgOutput.classList.remove('is-success', 'is-warn', 'is-error');
+    if (tone !== 'neutral') msgOutput.classList.add(`is-${tone}`);
+    msgOutput.textContent = text;
   };
 
   tabButtons.forEach((btn) => {
@@ -104,56 +175,144 @@ export function initContact(getLang: () => Lang): ContactController {
     });
   });
 
-  msgForm.addEventListener('submit', (e) => {
+  msgForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     const lang = getLang();
     const data = new FormData(msgForm);
-    if (String(data.get('web') || '').trim()) return;
+
+    // Dual honeypot check (client non-autofillable field + Web3Forms botcheck)
+    const hpText = String(data.get('hp_x9q_verify') || '').trim();
+    const hpChecked = data.get('botcheck') !== null;
+    if (hpText !== '' || hpChecked) {
+      return;
+    }
+
+    // Anti-rush delay check (allows autofill + human interaction, blocks instant bots)
+    if (Date.now() - formArmedAt < MIN_SUBMIT_DELAY_MS) {
+      setOutputStatus(tr(SITE.t.sendTooFast, lang), 'warn');
+      return;
+    }
 
     const name = String(data.get('name') || '').trim();
     const senderEmail = String(data.get('email') || '').trim();
     const subject = String(data.get('subject') || '').trim();
     const bodyText = String(data.get('message') || '').trim();
 
-    const fullBody = `${bodyText}\n\n—\n${name}${senderEmail ? ` <${senderEmail}>` : ''}`;
-    const mailtoUrl = `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(fullBody)}`;
+    if (
+      !name ||
+      name.length > 120 ||
+      !EMAIL_RE.test(senderEmail) ||
+      senderEmail.length > 160 ||
+      !subject ||
+      subject.length > 200 ||
+      !bodyText ||
+      bodyText.length > 5000
+    ) {
+      setOutputStatus(tr(SITE.t.sendValidationError, lang), 'warn');
+      const firstInvalid = msgForm.querySelector<HTMLElement>(
+        'input[name="name"]:invalid, input[name="email"]:invalid, input[name="subject"]:invalid, textarea[name="message"]:invalid',
+      );
+      firstInvalid?.focus();
+      return;
+    }
 
-    msgOutput.textContent = tr(SITE.t.mailLaunch, lang);
+    if (!privacyCheck?.checked) {
+      setOutputStatus(tr(SITE.t.sendPrivacyRequired, lang), 'warn');
+      privacyCheck?.focus();
+      return;
+    }
 
-    const anchor = document.createElement('a');
-    anchor.href = mailtoUrl;
-    anchor.style.display = 'none';
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
+    isSubmitting = true;
+    if (msgSubmitBtn) {
+      msgSubmitBtn.disabled = true;
+      msgSubmitBtn.setAttribute('aria-busy', 'true');
+      msgSubmitBtn.textContent = tr(SITE.t.sending, lang);
+    }
+    setOutputStatus(tr(SITE.t.sending, lang), 'neutral');
+
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 12000);
+
+    try {
+      const response = await fetch(WEB3FORMS_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          access_key: SITE.web3formsKey,
+          name,
+          email: senderEmail,
+          replyto: senderEmail,
+          from_name: 'Portfolio Daniele Celestino',
+          subject: `[cd95-folio] ${subject}`,
+          message: bodyText,
+          botcheck: false,
+        }),
+        signal: controller.signal,
+      });
+
+      let result: { success?: boolean } | null = null;
+      try {
+        result = (await response.json()) as { success?: boolean };
+      } catch {
+        result = null;
+      }
+
+      if (!response.ok || !result?.success) {
+        throw new Error('web3forms_rejected');
+      }
+
+      msgForm.reset();
+      resetConsentState();
+      if (msgTextarea) {
+        msgTextarea.value = tr(SITE.t.pre, lang);
+        msgTextarea.dataset.prefilled = 'true';
+      }
+      formArmedAt = Date.now();
+      setOutputStatus(tr(SITE.t.sendSuccess, lang), 'success');
+    } catch {
+      setOutputStatus(tr(SITE.t.sendError, lang), 'error');
+    } finally {
+      window.clearTimeout(timeoutId);
+      isSubmitting = false;
+      if (msgSubmitBtn) {
+        msgSubmitBtn.disabled = false;
+        msgSubmitBtn.removeAttribute('aria-busy');
+        msgSubmitBtn.textContent = tr(SITE.t.send, getLang());
+      }
+    }
   });
 
   copyBtn?.addEventListener('click', async () => {
     const lang = getLang();
-    try {
-      await navigator.clipboard.writeText(SITE.email);
-      msgOutput.textContent = tr(SITE.t.copied, lang);
+    const targetEmail = getContactEmail();
+    const copied = await copyTextWithFallback(targetEmail);
+    if (copied) {
+      setOutputStatus(injectContactEmail(tr(SITE.t.copied, lang)), 'neutral');
       flashCopied(copyBtn, tr(SITE.t.copiedShort, lang), tr(SITE.t.copyEmail, lang));
-    } catch {
-      msgOutput.textContent = SITE.email;
+    } else {
+      setOutputStatus(targetEmail, 'neutral');
     }
   });
 
   footerCopyBtn?.addEventListener('click', async () => {
     const lang = getLang();
-    try {
-      await navigator.clipboard.writeText(SITE.email);
-      flashCopied(footerCopyBtn, tr(SITE.t.copiedShort, lang), SITE.email);
-    } catch {
-      footerCopyBtn.textContent = SITE.email;
+    const targetEmail = getContactEmail();
+    const copied = await copyTextWithFallback(targetEmail);
+    if (copied) {
+      flashCopied(footerCopyBtn, tr(SITE.t.copiedShort, lang), targetEmail);
+    } else {
+      footerCopyBtn.textContent = targetEmail;
     }
   });
 
   document.querySelectorAll<HTMLElement>('[data-book]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      if (!dlgCal.getAttribute('src')) {
-        dlgCal.src = SITE.booking;
-      }
+      ensureDialogCalendarLoaded();
       setScrollLocked(true);
       withViewTransition(() => {
         if (!dlg.open) dlg.showModal();
