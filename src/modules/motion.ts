@@ -43,7 +43,7 @@ export function scrollToSection(el: HTMLElement): void {
 
 export function animateAreaItems(index: number): void {
   if (prefersReducedMotion()) return;
-  if (!window.matchMedia('(min-width: 900px) and (min-height: 600px)').matches) return;
+  if (!window.matchMedia('(min-width: 900px) and (min-height: 500px)').matches) return;
   const article = document.querySelectorAll<HTMLElement>('.areas-panels article')[index];
   if (!article) return;
   const items = article.querySelectorAll<HTMLElement>('li');
@@ -219,9 +219,9 @@ export function initMotion(options: MotionOptions): void {
       },
     );
 
-    // Continuous scrubbed text/block reveals that replay smoothly up & down without staying blurry
+    // Continuous scrubbed text/block reveals (excluding pinned .areas-nav > h2 so Competenze stays locked)
     gsap.utils
-      .toArray<HTMLElement>('section:not(.hero) > h2, .areas-nav > h2, .project > *, .tabs, .pane')
+      .toArray<HTMLElement>('section:not(.hero) > h2, .project > *, .tabs, .pane')
       .forEach((el) => {
         gsap.fromTo(
           el,
@@ -240,6 +240,19 @@ export function initMotion(options: MotionOptions): void {
           },
         );
       });
+
+    const areasSection = document.querySelector<HTMLElement>('.areas');
+    if (areasSection) {
+      ScrollTrigger.create({
+        trigger: areasSection,
+        start: 'top 75%',
+        end: 'bottom 25%',
+        scrub: true,
+        onUpdate: (self) => {
+          areasSection.style.setProperty('--areas-p', self.progress.toFixed(4));
+        },
+      });
+    }
 
     gsap.utils.toArray<HTMLElement>('.project').forEach((el) => {
       gsap.fromTo(
@@ -277,7 +290,7 @@ export function initMotion(options: MotionOptions): void {
     });
   });
 
-  mm.add('(min-width: 900px) and (min-height: 600px)', () => {
+  mm.add('(min-width: 900px) and (min-height: 500px)', () => {
     const stage = document.querySelector<HTMLElement>('.areas-stage');
     const articles = gsap.utils.toArray<HTMLElement>('.areas article');
     const tabs = gsap.utils.toArray<HTMLElement>('.area-tab');
@@ -296,12 +309,6 @@ export function initMotion(options: MotionOptions): void {
       tabs.forEach((tab, i) => {
         const val = i === activeIdx ? Math.max(0.15, localProgress) : i < activeIdx ? 1 : 0;
         tab.style.setProperty('--area-progress', val.toFixed(3));
-      });
-      articles.forEach((article, i) => {
-        const pill = article.querySelector<HTMLElement>('.area-index');
-        if (pill) {
-          pill.classList.toggle('is-shown', i === activeIdx);
-        }
       });
     };
 
@@ -327,11 +334,10 @@ export function initMotion(options: MotionOptions): void {
     return () => {
       areasTrigger = null;
       tabs.forEach((tab) => tab.style.removeProperty('--area-progress'));
-      articles.forEach((article) => article.querySelector('.area-index')?.classList.remove('is-shown'));
     };
   });
 
-  mm.add('(max-width: 899px), (max-height: 599px)', () => {
+  mm.add('(max-width: 899px), (max-height: 499px)', () => {
     const articles = gsap.utils.toArray<HTMLElement>('.areas article');
     articles.forEach((article) => {
       article.classList.add('is-active');
@@ -339,8 +345,8 @@ export function initMotion(options: MotionOptions): void {
       if (pill) {
         ScrollTrigger.create({
           trigger: article,
-          start: 'top 82%',
-          end: 'top 28%',
+          start: 'top 85%',
+          end: 'bottom 35%',
           onEnter: () => pill.classList.add('is-shown'),
           onEnterBack: () => pill.classList.add('is-shown'),
           onLeave: () => pill.classList.remove('is-shown'),

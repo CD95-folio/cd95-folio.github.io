@@ -34,6 +34,11 @@ function setActiveArea(index: number): void {
   document.querySelectorAll<HTMLElement>('.areas-panels article').forEach((article, i) => {
     article.classList.toggle('is-active', i === index);
   });
+  const counter = document.getElementById('area-desktop-counter');
+  if (counter) {
+    const totalStr = String(SITE.areas.length).padStart(2, '0');
+    counter.textContent = `${String(index + 1).padStart(2, '0')} / ${totalStr}`;
+  }
   if (changed) {
     animateAreaItems(index);
   }
@@ -99,17 +104,23 @@ function render(): void {
 
   if (areasContainer) {
     const totalStr = String(SITE.areas.length).padStart(2, '0');
-    areasContainer.innerHTML = SITE.areas
-      .map(
-        (area, idx) => `
-          <article class="${idx === activeAreaIndex ? 'is-active' : ''}">
-            <span class="area-index" aria-hidden="true">${String(idx + 1).padStart(2, '0')} / ${totalStr}</span>
-            <h3>${tr(area.title, lang)}</h3>
-            <ul>${area.items.map((item) => `<li>${tr(item, lang)}</li>`).join('')}</ul>
-          </article>
-        `,
-      )
-      .join('');
+    const activeCount = `${String(activeAreaIndex + 1).padStart(2, '0')} / ${totalStr}`;
+    areasContainer.innerHTML = `
+      <div class="areas-counter-bar" aria-hidden="true">
+        <span class="area-index is-shown" id="area-desktop-counter">${activeCount}</span>
+      </div>
+      ${SITE.areas
+        .map(
+          (area, idx) => `
+            <article class="${idx === activeAreaIndex ? 'is-active' : ''}">
+              <span class="area-index" aria-hidden="true">${String(idx + 1).padStart(2, '0')} / ${totalStr}</span>
+              <h3>${tr(area.title, lang)}</h3>
+              <ul>${area.items.map((item) => `<li>${tr(item, lang)}</li>`).join('')}</ul>
+            </article>
+          `,
+        )
+        .join('')}
+    `;
   }
 
   const projectsContainer = document.getElementById('projects');
