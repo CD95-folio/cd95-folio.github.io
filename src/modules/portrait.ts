@@ -47,7 +47,7 @@ void main() {
   float depthLayer = mix(0.45, 1.35, radialRelief * verticalWeight);
 
   vec2 pointerDelta = vec2(uPointer.x - 0.5, uPointer.y - 0.65);
-  vec2 baseUv = vUv - pointerDelta * 0.028 * edgeFade * depthLayer;
+  vec2 baseUv = vUv - pointerDelta * 0.007 * edgeFade * depthLayer;
 
   // Halo-free premultiplied 9-tap blur driven by entry & scroll
   vec4 acc = samplePremult(baseUv) * 0.24;
@@ -78,22 +78,23 @@ void main() {
 
   vec3 color = acc.rgb / max(alpha, 0.0001);
 
-  // Studio spotlight + rim highlight driven strictly by user interaction
-  float aLeft = samplePremult(baseUv - vec2(0.012, 0.0)).a;
-  float aRight = samplePremult(baseUv + vec2(0.012, 0.0)).a;
-  float aUp = samplePremult(baseUv + vec2(0.0, 0.012)).a;
+  // Studio contour lighting: near-neutral inside, crisp sculpted light along the outer edge
+  float aLeft = samplePremult(baseUv - vec2(0.014, 0.0)).a;
+  float aRight = samplePremult(baseUv + vec2(0.014, 0.0)).a;
+  float aUp = samplePremult(baseUv + vec2(0.0, 0.014)).a;
   vec2 rimNormal = vec2(aLeft - aRight, -aUp + alpha);
   float rimDir = clamp(dot(normalize(rimNormal + 0.0001), normalize(pointerDelta + vec2(0.001, 0.35))), 0.0, 1.0);
-  float silhouetteBand = (1.0 - smoothstep(0.36, 0.96, alpha)) * smoothstep(0.08, 0.55, alpha);
+  float silhouetteBand = (1.0 - smoothstep(0.28, 0.98, alpha)) * smoothstep(0.05, 0.6, alpha);
 
   vec2 delta = (vUv - uPointer) * vec2(uAspect, 1.0);
   float dist = length(delta);
-  float keyLight = exp(-dist * dist * 3.4) * 0.14 * depthLayer;
-  float coolRim = silhouetteBand * rimDir * 0.2;
+  float centerMask = 1.0 - radialRelief * 0.72;
+  float keyLight = exp(-dist * dist * 4.0) * 0.028 * centerMask;
+  float coolRim = silhouetteBand * (0.22 + 0.36 * rimDir);
 
   vec3 lit = color * (1.0 + keyLight)
-    + vec3(0.92, 0.91, 0.89) * (keyLight * 0.16)
-    + vec3(0.76, 0.82, 0.93) * coolRim;
+    + vec3(0.92, 0.91, 0.89) * (keyLight * 0.08)
+    + vec3(0.84, 0.88, 0.96) * coolRim;
 
   float fadeIn = mix(0.6, 1.0, uProgress);
   gl_FragColor = vec4(lit * alpha * fadeIn, alpha * fadeIn);
@@ -133,18 +134,18 @@ export function initPortraitWebGL(
     const dx = px - REST_X;
     const dy = py - REST_Y;
 
-    // Subtle, grounded 3D parallax triggered only by user pointer/touch & scroll
-    const tiltY = dx * 5.0;
-    const tiltX = -dy * 3.5;
-    const shiftX = dx * 10;
-    const shiftY = dy * 5;
+    // Barely perceptible, restrained 3D parallax driven strictly by pointer/touch & scroll
+    const tiltY = dx * 1.2;
+    const tiltX = -dy * 0.8;
+    const shiftX = dx * 2.5;
+    const shiftY = dy * 1.5;
     activeLayer.style.transform = `perspective(1000px) translate3d(${shiftX.toFixed(2)}px, ${shiftY.toFixed(2)}px, 0) rotateY(${tiltY.toFixed(2)}deg) rotateX(${tiltX.toFixed(2)}deg) scale(${scrollScale.toFixed(4)})`;
 
     titleSpans.forEach((span, idx) => {
-      const layerBoost = idx === 0 ? 1 : 1.15;
-      const hShiftX = -dx * 12 * layerBoost;
-      const hShiftY = -dy * 7 * layerBoost;
-      span.style.transform = `perspective(900px) translate3d(${hShiftX.toFixed(2)}px, ${hShiftY.toFixed(2)}px, 0) rotateY(${(-dx * 3.2).toFixed(2)}deg) rotateX(${(dy * 2.0).toFixed(2)}deg)`;
+      const layerBoost = idx === 0 ? 1 : 1.12;
+      const hShiftX = -dx * 3.0 * layerBoost;
+      const hShiftY = -dy * 1.8 * layerBoost;
+      span.style.transform = `perspective(900px) translate3d(${hShiftX.toFixed(2)}px, ${hShiftY.toFixed(2)}px, 0) rotateY(${(-dx * 0.8).toFixed(2)}deg) rotateX(${(dy * 0.5).toFixed(2)}deg)`;
     });
   };
 

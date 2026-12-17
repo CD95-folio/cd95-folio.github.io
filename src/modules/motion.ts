@@ -294,24 +294,24 @@ export function initMotion(options: MotionOptions): void {
 
     const setTabProgress = (activeIdx: number, localProgress: number) => {
       tabs.forEach((tab, i) => {
-        const val = i === activeIdx ? Math.max(0.12, localProgress) : i < activeIdx ? 1 : 0;
+        const val = i === activeIdx ? Math.max(0.15, localProgress) : i < activeIdx ? 1 : 0;
         tab.style.setProperty('--area-progress', val.toFixed(3));
       });
       articles.forEach((article, i) => {
         const pill = article.querySelector<HTMLElement>('.area-index');
         if (pill) {
-          pill.classList.toggle('is-shown', i === activeIdx && localProgress < 0.42);
+          pill.classList.toggle('is-shown', i === activeIdx);
         }
       });
     };
 
     setActive(0);
-    setTabProgress(0, 0.12);
+    setTabProgress(0, 0.15);
 
     areasTrigger = ScrollTrigger.create({
       trigger: stage,
       start: 'top top',
-      end: `+=${articles.length * 460}`,
+      end: `+=${articles.length * 240}`,
       pin: true,
       anticipatePin: 1,
       scrub: true,
@@ -321,12 +321,6 @@ export function initMotion(options: MotionOptions): void {
         const localProgress = Math.min(1, Math.max(0, scaled - idx));
         setActive(idx);
         setTabProgress(idx, localProgress);
-      },
-      onLeave: () => {
-        articles.forEach((article) => article.querySelector('.area-index')?.classList.remove('is-shown'));
-      },
-      onLeaveBack: () => {
-        articles.forEach((article) => article.querySelector('.area-index')?.classList.remove('is-shown'));
       },
     });
 
