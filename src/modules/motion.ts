@@ -393,13 +393,20 @@ export function initMotion(options: MotionOptions): void {
   });
 
   mm.add('(min-width: 900px) and (min-height: 500px)', () => {
+    const areasTrack = document.querySelector<HTMLElement>('.areas-track');
     const areasStage = document.querySelector<HTMLElement>('.areas-stage');
     const areaArticles = gsap.utils.toArray<HTMLElement>('.areas article');
     const areaTabs = gsap.utils.toArray<HTMLElement>('.area-tab');
     areasTrigger = null;
     areasCount = areaArticles.length;
 
-    if (areasStage && areaArticles.length > 0) {
+    if (areasTrack && areasStage && areaArticles.length > 0) {
+      const areasDistance = areaArticles.length * 240;
+      const syncAreasTrack = () => {
+        areasTrack.style.minHeight = `${areasStage.offsetHeight + areasDistance}px`;
+      };
+      syncAreasTrack();
+
       let currentAreaIndex = -1;
       const setArea = (idx: number) => {
         if (idx === currentAreaIndex) return;
@@ -418,12 +425,12 @@ export function initMotion(options: MotionOptions): void {
       setTabProgress(0, 0.15);
 
       areasTrigger = ScrollTrigger.create({
-        trigger: areasStage,
+        trigger: areasTrack,
         start: 'top top',
-        end: `+=${areaArticles.length * 240}`,
-        pin: true,
-        anticipatePin: 1,
+        end: () => `+=${Math.max(1, areasTrack.offsetHeight - areasStage.offsetHeight)}`,
         scrub: true,
+        invalidateOnRefresh: true,
+        onRefreshInit: syncAreasTrack,
         onUpdate: (self) => {
           const scaled = self.progress * areaArticles.length * 0.999;
           const idx = Math.min(areaArticles.length - 1, Math.max(0, Math.floor(scaled)));
@@ -434,13 +441,20 @@ export function initMotion(options: MotionOptions): void {
       });
     }
 
+    const workTrack = document.querySelector<HTMLElement>('.work-track');
     const workStage = document.querySelector<HTMLElement>('.work-stage');
     const workArticles = gsap.utils.toArray<HTMLElement>('.work-panels article.project');
     const workTabs = gsap.utils.toArray<HTMLElement>('.work-tab');
     workTrigger = null;
     workCount = workArticles.length;
 
-    if (workStage && workArticles.length > 0) {
+    if (workTrack && workStage && workArticles.length > 0) {
+      const workDistance = workArticles.length * 260;
+      const syncWorkTrack = () => {
+        workTrack.style.minHeight = `${workStage.offsetHeight + workDistance}px`;
+      };
+      syncWorkTrack();
+
       let currentWorkIndex = -1;
       const setWork = (idx: number) => {
         if (idx === currentWorkIndex) return;
@@ -459,12 +473,12 @@ export function initMotion(options: MotionOptions): void {
       setWorkTabProgress(0, 0.2);
 
       workTrigger = ScrollTrigger.create({
-        trigger: workStage,
+        trigger: workTrack,
         start: 'top top',
-        end: `+=${workArticles.length * 260}`,
-        pin: true,
-        anticipatePin: 1,
+        end: () => `+=${Math.max(1, workTrack.offsetHeight - workStage.offsetHeight)}`,
         scrub: true,
+        invalidateOnRefresh: true,
+        onRefreshInit: syncWorkTrack,
         onUpdate: (self) => {
           const scaled = self.progress * workArticles.length * 0.999;
           const idx = Math.min(workArticles.length - 1, Math.max(0, Math.floor(scaled)));
@@ -478,6 +492,8 @@ export function initMotion(options: MotionOptions): void {
     return () => {
       areasTrigger = null;
       workTrigger = null;
+      areasTrack?.style.removeProperty('min-height');
+      workTrack?.style.removeProperty('min-height');
       areaTabs.forEach((tab) => tab.style.removeProperty('--area-progress'));
       workTabs.forEach((tab) => tab.style.removeProperty('--work-progress'));
     };

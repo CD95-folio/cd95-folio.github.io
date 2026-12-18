@@ -28,7 +28,7 @@ Valorizza un profilo eclettico tra amministrazione/processo, progettazione tecni
 | `src/main.ts` | Bootstrap modulare, binding eventi, lingua, schede, `#drawer`, `#doc-confirm` e `#privacy-dlg` |
 | `src/data/site.ts`, `src/data/tone.ts`, `src/data/renderHtml.ts`, `src/types.ts` | Testi bilingui tipizzati (`IT`/`EN`), selettore unico registro `ACTIVE_TONE`, 4 aree competenze, 2 progetti online, 19 link ai documenti, 6 sezioni Privacy |
 | `src/modules/portrait.ts`, `deviceProfile.ts` | Profilo hardware adattivo (`deviceProfile.ts`) e ritratto WebGL (`ogl`) con decodifica + warm-up shader anticipato, messa a fuoco allo scroll, luce ai bordi e parallasse minima |
-| `src/modules/motion.ts`, `src/modules/journeyLut.ts` | Lenis (`html.lenis`), GSAP ScrollTrigger sincronizzato con font/WebGL, cache quote scroll-spy (`measureNavLayout()`), ombra vettoriale + LUT `Float32Array` per `.journey-band` fino a fine Progetti |
+| `src/modules/motion.ts`, `src/modules/journeyLut.ts` | Lenis (`html.lenis`), stage desktop `position: sticky` nativi (`.areas-track`/`.work-track`) + GSAP ScrollTrigger, cache quote scroll-spy (`measureNavLayout()`), ombra vettoriale + LUT `Float32Array` per `.journey-band` |
 | `src/modules/confirm.ts` | Modale `<dialog>` compatta centrata per conferme di uscita (`site` \| `mip` \| `wf`) |
 | `src/modules/contact.ts`, `emailGuard.ts`, `transitions.ts`, `lang.ts` | Invio Web3Forms / copia email offuscata a runtime (`emailGuard.ts`), calendario a schermo quasi intero (`#dlg`), View Transitions, lingua |
 | `src/styles/main.css` | Stile unico completo (Hero, Contatti, Competenze, Progetti Online uniformati, `.journey-band`, `#drawer`, `#doc-confirm`, `#privacy-dlg`) |
