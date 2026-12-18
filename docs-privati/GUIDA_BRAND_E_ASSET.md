@@ -8,7 +8,7 @@ Professionale e concreta: scrittura compatta, esaustiva e non ripetitiva. Prima 
 - `assets/ritratto.webp`: ritratto 1024×1024 modificato con AI a partire da scatti originali (dichiarato nel footer).
 - `assets/archivo.woff2` + `archivo-LICENSE.txt`: font variabile principale.
 - `assets/og.jpg`: immagine anteprima social OpenGraph / Twitter.
-- `assets/mip-lockup.svg` e `assets/mip.svg`: marchi ufficiali **Mani in Pasta** (usato il lockup nelle card e nel drawer, senza ripetere il titolo testuale sotto il logo).
+- `assets/mip-lockup.svg`: marchio ufficiale **Mani in Pasta** (usato il lockup nelle card e nel drawer, senza ripetere il titolo testuale sotto il logo).
 - `assets/wf.ico`: icona **Warframe Arsenal** (affiancata al titolo in lockup orizzontale equivalente come scala a Mani in Pasta).
 
 ## Servizi esterni e uscita dal sito
