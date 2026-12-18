@@ -25,6 +25,15 @@ html {
   scroll-behavior: smooth;
 }
 
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+html.lenis {
+  scroll-behavior: auto;
+}
+
 html.scroll-locked,
 body.scroll-locked {
   overflow: hidden;
@@ -767,6 +776,12 @@ textarea::placeholder {
 
 .journey-line {
   stroke-linecap: round;
+}
+
+.journey-line--shadow-a,
+.journey-line--shadow-b {
+  stroke: rgba(21, 25, 37, 0.14);
+  stroke-width: 3.4px;
 }
 
 .journey-line--a {

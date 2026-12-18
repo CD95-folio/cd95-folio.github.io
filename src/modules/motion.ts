@@ -117,51 +117,92 @@ export function scrollToWorkIndex(index: number): boolean {
   return true;
 }
 
-function updateActiveNav(): void {
-  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-  const scrollProgress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+interface SectionBounds {
+  id: string;
+  top: number;
+  bottom: number;
+}
+
+let cachedMaxScroll = 1;
+let cachedNavVisibleThreshold = 240;
+let cachedSectionThreshold = 300;
+let cachedSections: SectionBounds[] = [];
+let cachedNavLinks: HTMLAnchorElement[] = [];
+let lastMeasuredScrollY = -1;
+let lastScrolledPastTop: boolean | null = null;
+let lastLangScrolled: boolean | null = null;
+let lastActiveId: string | null = null;
+
+function measureNavLayout(): void {
+  const scrollY = window.scrollY;
+  cachedMaxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  cachedNavVisibleThreshold = Math.min(240, window.innerHeight * 0.42);
+  cachedSectionThreshold = window.innerHeight * 0.42;
+  cachedNavLinks = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>('header nav a[href^="#"], .scroll-nav a[href^="#"]'),
+  );
+  cachedSections = ['contatti', 'profilo', 'progetti']
+    .map((id) => {
+      const el = document.getElementById(id);
+      if (!el) return null;
+      const rect = el.getBoundingClientRect();
+      return {
+        id,
+        top: rect.top + scrollY,
+        bottom: rect.bottom + scrollY,
+      };
+    })
+    .filter((item): item is SectionBounds => item !== null);
+  lastMeasuredScrollY = -1;
+}
+
+function updateActiveNav(force = false): void {
+  const scrollY = window.scrollY;
+  if (!force && scrollY === lastMeasuredScrollY) return;
+  lastMeasuredScrollY = scrollY;
+
+  const scrollProgress = Math.min(1, Math.max(0, scrollY / cachedMaxScroll));
   document.documentElement.style.setProperty('--scroll-p', scrollProgress.toFixed(4));
 
-  const scrollNav = document.querySelector<HTMLElement>('.scroll-nav');
-  const scrolledPastTop = window.scrollY > Math.min(240, window.innerHeight * 0.42);
-  if (scrollNav) {
-    scrollNav.classList.toggle('is-visible', scrolledPastTop);
+  const scrolledPastTop = scrollY > cachedNavVisibleThreshold;
+  if (scrolledPastTop !== lastScrolledPastTop) {
+    lastScrolledPastTop = scrolledPastTop;
+    document.querySelector<HTMLElement>('.scroll-nav')?.classList.toggle('is-visible', scrolledPastTop);
   }
 
-  const langSwitch = document.querySelector<HTMLElement>('.lang');
-  if (langSwitch) {
-    langSwitch.classList.toggle('is-scrolled', window.scrollY > 40);
+  const langScrolled = scrollY > 40;
+  if (langScrolled !== lastLangScrolled) {
+    lastLangScrolled = langScrolled;
+    document.querySelector<HTMLElement>('.lang')?.classList.toggle('is-scrolled', langScrolled);
   }
 
-  const navLinks = document.querySelectorAll<HTMLAnchorElement>('header nav a[href^="#"], .scroll-nav a[href^="#"]');
-  const sections = ['contatti', 'profilo', 'progetti']
-    .map((id) => document.getElementById(id))
-    .filter((el): el is HTMLElement => Boolean(el));
-
-  const threshold = window.innerHeight * 0.42;
   let activeId = '';
-
-  for (const section of sections) {
-    const rect = section.getBoundingClientRect();
-    if (rect.top <= threshold && rect.bottom > threshold * 0.2) {
+  for (const section of cachedSections) {
+    if (
+      section.top - scrollY <= cachedSectionThreshold &&
+      section.bottom - scrollY > cachedSectionThreshold * 0.2
+    ) {
       activeId = section.id;
     }
   }
 
-  if (!activeId && window.scrollY > maxScroll * 0.9 && sections.length > 0) {
-    activeId = sections[sections.length - 1].id;
+  if (!activeId && scrollY > cachedMaxScroll * 0.9 && cachedSections.length > 0) {
+    activeId = cachedSections[cachedSections.length - 1].id;
   }
 
-  navLinks.forEach((link) => {
-    const targetId = link.getAttribute('href')?.slice(1) ?? '';
-    const isCurrent = Boolean(activeId && targetId === activeId);
-    link.classList.toggle('is-current', isCurrent);
-    if (isCurrent) {
-      link.setAttribute('aria-current', 'location');
-    } else {
-      link.removeAttribute('aria-current');
+  if (activeId !== lastActiveId || force) {
+    lastActiveId = activeId;
+    for (const link of cachedNavLinks) {
+      const targetId = link.getAttribute('href')?.slice(1) ?? '';
+      const isCurrent = Boolean(activeId && targetId === activeId);
+      link.classList.toggle('is-current', isCurrent);
+      if (isCurrent) {
+        link.setAttribute('aria-current', 'location');
+      } else {
+        link.removeAttribute('aria-current');
+      }
     }
-  });
+  }
 }
 
 export function initMotion(options: MotionOptions): void {
@@ -170,7 +211,20 @@ export function initMotion(options: MotionOptions): void {
 
   if (!navListenerBound) {
     navListenerBound = true;
-    window.addEventListener('scroll', updateActiveNav, { passive: true });
+    measureNavLayout();
+    ScrollTrigger.addEventListener('refresh', () => {
+      measureNavLayout();
+      updateActiveNav(true);
+    });
+    window.addEventListener(
+      'resize',
+      () => {
+        measureNavLayout();
+        updateActiveNav(true);
+      },
+      { passive: true },
+    );
+    window.addEventListener('scroll', () => updateActiveNav(), { passive: true });
     document.querySelectorAll<HTMLAnchorElement>('.scroll-nav a[href^="#"]').forEach((link) => {
       link.addEventListener('click', (e) => {
         const targetId = link.getAttribute('href')?.slice(1);
@@ -180,7 +234,7 @@ export function initMotion(options: MotionOptions): void {
         scrollToSection(targetEl);
       });
     });
-    updateActiveNav();
+    updateActiveNav(true);
   }
 
   if (calm) {
@@ -493,6 +547,8 @@ export function initMotion(options: MotionOptions): void {
     const journeyBg = document.querySelector<HTMLElement>('.journey-bg');
     const lineA = document.querySelector<SVGPathElement>('.journey-line--a');
     const lineB = document.querySelector<SVGPathElement>('.journey-line--b');
+    const shadowA = document.querySelector<SVGPathElement>('.journey-line--shadow-a');
+    const shadowB = document.querySelector<SVGPathElement>('.journey-line--shadow-b');
     const headA = document.querySelector<SVGGElement>('.journey-head--a');
     const headB = document.querySelector<SVGGElement>('.journey-head--b');
     const maskRect = document.getElementById('journey-mask-rect') as SVGRectElement | null;
@@ -507,6 +563,8 @@ export function initMotion(options: MotionOptions): void {
 
     lineA.style.strokeDasharray = `${lenA}`;
     lineB.style.strokeDasharray = `${lenB}`;
+    if (shadowA) shadowA.style.strokeDasharray = `${lenA}`;
+    if (shadowB) shadowB.style.strokeDasharray = `${lenB}`;
 
     const applyJourneyProgress = (p: number) => {
       const clamped = Math.min(1, Math.max(0, p));
@@ -523,8 +581,12 @@ export function initMotion(options: MotionOptions): void {
 
       const pA = Math.min(1, Math.max(0, clamped / 0.98));
       const pB = Math.min(1, Math.max(0, (clamped - 0.015) / 0.965));
-      lineA.style.strokeDashoffset = (lenA * (1 - pA)).toFixed(2);
-      lineB.style.strokeDashoffset = (lenB * (1 - pB)).toFixed(2);
+      const offsetA = (lenA * (1 - pA)).toFixed(2);
+      const offsetB = (lenB * (1 - pB)).toFixed(2);
+      lineA.style.strokeDashoffset = offsetA;
+      lineB.style.strokeDashoffset = offsetB;
+      if (shadowA) shadowA.style.strokeDashoffset = offsetA;
+      if (shadowB) shadowB.style.strokeDashoffset = offsetB;
 
       const ptA = samplePathLut(lutA, pA);
 
@@ -565,6 +627,10 @@ export function initMotion(options: MotionOptions): void {
       lineA.style.removeProperty('stroke-dashoffset');
       lineB.style.removeProperty('stroke-dasharray');
       lineB.style.removeProperty('stroke-dashoffset');
+      shadowA?.style.removeProperty('stroke-dasharray');
+      shadowA?.style.removeProperty('stroke-dashoffset');
+      shadowB?.style.removeProperty('stroke-dasharray');
+      shadowB?.style.removeProperty('stroke-dashoffset');
       ticks.forEach((t) => t.classList.remove('is-lit'));
     };
   });

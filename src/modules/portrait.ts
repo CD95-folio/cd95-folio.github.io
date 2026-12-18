@@ -1,4 +1,5 @@
 import { Mesh, Program, Renderer, Texture, Triangle } from 'ogl';
+import { getDeviceProfile } from './deviceProfile';
 import { prefersReducedMotion } from './transitions';
 
 const REST_X = 0.5;
@@ -154,12 +155,13 @@ export function initPortraitWebGL(
   };
 
   let renderer: Renderer | null = null;
+  const deviceProfile = getDeviceProfile();
   try {
     renderer = new Renderer({
       alpha: true,
       premultipliedAlpha: true,
       antialias: true,
-      dpr: Math.min(window.devicePixelRatio || 1, 2),
+      dpr: deviceProfile.webglDpr,
     });
   } catch {
     renderer = null;
@@ -222,6 +224,9 @@ export function initPortraitWebGL(
     program.uniforms.uAspect.value = 1.0;
   };
 
+  let lastGlowX = '';
+  let lastGlowY = '';
+
   const renderFrame = (now: number) => {
     rafId = 0;
     if (destroyed || !isVisible || !imageReady) return;
@@ -250,8 +255,16 @@ export function initPortraitWebGL(
     program.uniforms.uPointer.value = [currentPointer.x, currentPointer.y];
     program.uniforms.uProgress.value = easedEntry;
 
-    stage.style.setProperty('--x', `${(currentPointer.x * 100).toFixed(2)}%`);
-    stage.style.setProperty('--y', `${((1 - currentPointer.y) * 100).toFixed(2)}%`);
+    const nextGlowX = `${(currentPointer.x * 100).toFixed(2)}%`;
+    const nextGlowY = `${((1 - currentPointer.y) * 100).toFixed(2)}%`;
+    if (nextGlowX !== lastGlowX) {
+      lastGlowX = nextGlowX;
+      stage.style.setProperty('--x', nextGlowX);
+    }
+    if (nextGlowY !== lastGlowY) {
+      lastGlowY = nextGlowY;
+      stage.style.setProperty('--y', nextGlowY);
+    }
 
     const entryBlur = (1 - easedEntry) * 1.4;
     program.uniforms.uBlur.value = Math.max(entryBlur, scrollBlur);

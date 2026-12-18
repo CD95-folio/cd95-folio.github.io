@@ -167,10 +167,6 @@
                   <stop offset="100%" stop-color="#B38A3F" stop-opacity="0.88" />
                 </linearGradient>
 
-                <filter id="journey-depth" x="-50%" y="-5%" width="200%" height="110%">
-                  <feDropShadow dx="0" dy="2.5" stdDeviation="2.2" flood-color="#151925" flood-opacity="0.22" />
-                </filter>
-
                 <radialGradient id="journey-tip-glow">
                   <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
                   <stop offset="45%" stop-color="#7EA2FF" stop-opacity="0.65" />
@@ -192,8 +188,20 @@
                 d="M 56 85 C 37 121, 37 169, 56 205 S 75 289, 56 325 S 37 409, 56 445 S 75 529, 56 565 S 37 649, 56 685 S 75 769, 56 805"
               />
 
-              <!-- Doppia elica con ombra e sfumatura progressiva -->
-              <g filter="url(#journey-depth)">
+              <!-- Ombra vettoriale leggera (evita ricalcolo filtro SVG su Chrome/mobile) -->
+              <g class="journey-shadow" transform="translate(0 2.5)">
+                <path
+                  class="journey-line journey-line--shadow-b"
+                  d="M 56 85 C 37 121, 37 169, 56 205 S 75 289, 56 325 S 37 409, 56 445 S 75 529, 56 565 S 37 649, 56 685 S 75 769, 56 805"
+                />
+                <path
+                  class="journey-line journey-line--shadow-a"
+                  d="M 56 85 C 75 121, 75 169, 56 205 S 37 289, 56 325 S 75 409, 56 445 S 37 529, 56 565 S 75 649, 56 685 S 37 769, 56 805"
+                />
+              </g>
+
+              <!-- Doppia elica con sfumatura progressiva -->
+              <g>
                 <path
                   class="journey-line journey-line--b"
                   d="M 56 85 C 37 121, 37 169, 56 205 S 75 289, 56 325 S 37 409, 56 445 S 75 529, 56 565 S 37 649, 56 685 S 75 769, 56 805"

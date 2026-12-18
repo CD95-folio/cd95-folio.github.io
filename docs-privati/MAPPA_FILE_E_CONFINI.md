@@ -12,8 +12,8 @@
 - `src/modules/docs.ts`: cassetto laterale documenti a tema progetto con reindirizzamento confermato a GitHub.
 - `src/modules/contact.ts`: invio Web3Forms, copia indirizzo email con fallback, calendario Google on-demand e conferma link esterni calendario.
 - `src/modules/emailGuard.ts`: decodifica a runtime dell'indirizzo email con offset numerico (zero email in chiaro in HTML/JS statici).
-- `src/modules/portrait.ts`: WebGL (`ogl`) premoltiplicato per il ritratto (decodifica + warm-up shader anticipato, messa a fuoco iniziale/scroll, luce morbida ai bordi e parallasse contenuta al puntatore).
-- `src/modules/motion.ts` & `src/modules/journeyLut.ts`: Lenis, ScrollTrigger (Hero sincronizzato con font/WebGL, pin desktop su `.areas-stage` e `.work-stage`, rivelazioni mobile) e tabella LUT `Float32Array` per `.journey-band`.
+- `src/modules/portrait.ts` & `src/modules/deviceProfile.ts`: profilo hardware adattivo (`tier`, `webglDpr` su CPU/RAM/touch) e WebGL (`ogl`) premoltiplicato per il ritratto (decodifica + warm-up shader anticipato, messa a fuoco iniziale/scroll, luce morbida ai bordi con dedup coordinate `--x`/`--y` e parallasse contenuta al puntatore).
+- `src/modules/motion.ts` & `src/modules/journeyLut.ts`: Lenis, ScrollTrigger (Hero sincronizzato con font/WebGL, pin desktop su `.areas-stage` e `.work-stage`, rivelazioni mobile), scroll-spy con quote cache (`measureNavLayout()`) a zero reflow e tabella LUT `Float32Array` per `.journey-band` (inclusi tracciati ombra vettoriali).
 - `src/modules/lang.ts` & `src/modules/transitions.ts`: persistenza lingua `localStorage` e View Transitions con fallback `prefers-reduced-motion`.
 
 ## Solo repository (esclusi da `dist/`)

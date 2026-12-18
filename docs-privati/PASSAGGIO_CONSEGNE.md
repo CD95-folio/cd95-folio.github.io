@@ -27,8 +27,8 @@ Valorizza un profilo eclettico tra amministrazione/processo, progettazione tecni
 | `vite.config.ts`, `src/data/prerender.ts` | Build Vite + pre-rendering statico HTML in italiano (`transformIndexHtml`) per lettura immediata SEO/AI e zero email esposte |
 | `src/main.ts` | Bootstrap modulare, binding eventi, lingua, schede, `#drawer`, `#doc-confirm` e `#privacy-dlg` |
 | `src/data/site.ts`, `src/data/tone.ts`, `src/data/renderHtml.ts`, `src/types.ts` | Testi bilingui tipizzati (`IT`/`EN`), selettore unico registro `ACTIVE_TONE`, 4 aree competenze, 2 progetti online, 19 link ai documenti, 6 sezioni Privacy |
-| `src/modules/portrait.ts` | Ritratto WebGL (`ogl`) con decodifica + warm-up shader anticipato, messa a fuoco allo scroll, luce morbida ai bordi e parallasse minima |
-| `src/modules/motion.ts`, `src/modules/journeyLut.ts` | Lenis + GSAP ScrollTrigger sincronizzato con font/WebGL (stage pinnati desktop, LUT `Float32Array` per `.journey-band` fino a fine Progetti) |
+| `src/modules/portrait.ts`, `deviceProfile.ts` | Profilo hardware adattivo (`deviceProfile.ts`) e ritratto WebGL (`ogl`) con decodifica + warm-up shader anticipato, messa a fuoco allo scroll, luce ai bordi e parallasse minima |
+| `src/modules/motion.ts`, `src/modules/journeyLut.ts` | Lenis (`html.lenis`), GSAP ScrollTrigger sincronizzato con font/WebGL, cache quote scroll-spy (`measureNavLayout()`), ombra vettoriale + LUT `Float32Array` per `.journey-band` fino a fine Progetti |
 | `src/modules/confirm.ts` | Modale `<dialog>` compatta centrata per conferme di uscita (`site` \| `mip` \| `wf`) |
 | `src/modules/contact.ts`, `emailGuard.ts`, `transitions.ts`, `lang.ts` | Invio Web3Forms / copia email offuscata a runtime (`emailGuard.ts`), calendario a schermo quasi intero (`#dlg`), View Transitions, lingua |
 | `src/styles/main.css` | Stile unico completo (Hero, Contatti, Competenze, Progetti Online uniformati, `.journey-band`, `#drawer`, `#doc-confirm`, `#privacy-dlg`) |
@@ -36,5 +36,5 @@ Valorizza un profilo eclettico tra amministrazione/processo, progettazione tecni
 | `public/assets/` | `ritratto.webp`, `archivo.woff2`, `favicon.svg` (`DC`), loghi ufficiali (`mip-lockup.svg`, `wf.ico`) |
 
 ## 5. Stato verifiche e punti aperti
-- **Verificato**: `tsc --noEmit` (`lint_applet`), build di produzione Vite (`compile_applet`) e test unitari (`prerender.test.ts`, `journeyLut.test.ts`) puliti; HTML statico generato in `dist/index.html` verificato completo di tutte le sezioni senza email in chiaro; controllati desktop, tablet e mobile (`header`/`h1` senza sovrapposizioni), precaricamento silenzioso + warm-up WebGL/LUT, form `#msg` con `<output>` sopra i pulsanti e selettore `src/data/tone.ts` (`'colloquial'` attivo).
+- **Verificato**: `tsc --noEmit` (`lint_applet`), build di produzione Vite (`compile_applet`) e test unitari (`prerender.test.ts`, `journeyLut.test.ts`, `deviceProfile.test.ts`) puliti; HTML statico generato in `dist/index.html` verificato completo di tutte le sezioni senza email in chiaro; controllati desktop, tablet e mobile (`header`/`h1` senza sovrapposizioni), precaricamento silenzioso + warm-up WebGL/LUT, ombra vettoriale e nav scroll-spy con quote cache (`measureNavLayout`), form `#msg` con `<output>` sopra i pulsanti e selettore `src/data/tone.ts` (`'colloquial'` attivo).
 - **Punti aperti**: nessuno al momento (tutte le funzionalità richieste sono integrate e pronte per il push).
