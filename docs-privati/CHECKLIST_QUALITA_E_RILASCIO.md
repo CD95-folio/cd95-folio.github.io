@@ -3,8 +3,8 @@
 - [ ] Larghezze `375`, `390`, `960`, `1280`, `1440`, `1920` (incluso `1280×640` / scaling 150%): zero parole spezzate e zero overflow orizzontale
 - [ ] Hero: il nome **Daniele Celestino** non tocca mai `<header>` né è coperto dal ritratto (inclusi `640×800`, `768×1024`, `900×540`); luce concentrata sul bordo e parallasse minima al mouse senza movimenti autonomi
 - [ ] Precaricamento silenzioso & fluidità: font (`archivo.woff2`) e ritratto (`ritratto.webp`) in `<link rel="preload">`, warm-up WebGL + `document.fonts.ready` prima del primo fotogramma, `deviceProfile.ts` adattivo su hardware/touch, nav cache a zero reflow, ombra vettoriale `.journey-shadow` (al posto di `<feDropShadow>`) e stage `position: sticky` nativi (`.areas-track`/`.work-track`) senza salti allo sgancio con rotella o barra laterale
-- [ ] Selettore `IT / EN` sempre visibile e cliccabile allo scroll senza toccare `.scroll-nav` su mobile; registro `ACTIVE_TONE` verificato su `'colloquial'`
-- [ ] Competenze: vista affiancata centrata verticalmente, sfumatura pulita senza tagli verso Progetti Online
+- [ ] Selettore `IT / EN` e `.scroll-nav`: stessa tinta `#3157D5` sullo stato attivo allo scroll, stessa capsula *glass* al passaggio e stessa sottolineatura animata su `IT / EN`; visibili e cliccabili allo scroll senza collisioni su mobile; registro `ACTIVE_TONE` verificato su `'colloquial'`
+- [ ] Competenze: vista affiancata centrata verticalmente, sfumatura pulita senza tagli verso Progetti Online e scomparsa/mimetizzazione graduale su smartphone della pillola `.area-index` (`top 17%`) prima della barra superiore
 - [ ] Progetti Online (`Progetti Online` / `Online Projects`): stessa larghezza sinistra, stessa altezza di cornice e stessa posizione tasti per entrambi i progetti; icona+titolo `Warframe Arsenal` in scala con `Mani in Pasta`; card chiuse interamente dentro lo schermo
 - [ ] Documenti: cassetto a tema per progetto e reindirizzamento a GitHub tramite modale centrata
 - [ ] Avvisi uscita esterni: modale centrata a tema progetto su `Visita il sito`, `Repository` e documenti; modale a tema landing page su `LinkedIn` e calendario in nuova scheda

@@ -506,9 +506,9 @@ export function initMotion(options: MotionOptions): void {
       const pill = article.querySelector<HTMLElement>('.area-index');
       if (pill) {
         ScrollTrigger.create({
-          trigger: article,
-          start: 'top 85%',
-          end: 'bottom 35%',
+          trigger: pill,
+          start: 'top 86%',
+          end: 'top 17%',
           onEnter: () => pill.classList.add('is-shown'),
           onEnterBack: () => pill.classList.add('is-shown'),
           onLeave: () => pill.classList.remove('is-shown'),

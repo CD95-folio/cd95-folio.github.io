@@ -189,6 +189,8 @@ nav a:focus-visible::after {
 }
 
 .lang button {
+  position: relative;
+  z-index: 1;
   font: 700 0.88rem/1 Archivo, system-ui, sans-serif;
   border: 0;
   background: none;
@@ -197,6 +199,51 @@ nav a:focus-visible::after {
   border-radius: 99px;
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.lang button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.46);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 14px rgba(21, 25, 37, 0.08);
+  opacity: 0;
+  transform: scaleX(0.65);
+  transform-origin: left center;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lang button::after {
+  content: '';
+  position: absolute;
+  inset: auto 0.65rem 0.18rem;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lang button:hover::before,
+.lang button:focus-visible::before {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+.lang button[aria-pressed='true']::before {
+  opacity: 0;
+}
+
+.lang button[aria-pressed='true']::after,
+.lang button:hover::after,
+.lang button:focus-visible::after {
+  transform: scaleX(1);
 }
 
 .lang [aria-pressed='true'] {
@@ -210,6 +257,13 @@ nav a:focus-visible::after {
   border-color: rgba(195, 210, 238, 0.28);
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.26);
   color: rgba(255, 255, 255, 0.78);
+}
+
+.lang.is-scrolled button::before {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: none;
+  backdrop-filter: none;
 }
 
 .lang.is-scrolled button:hover {
@@ -277,6 +331,17 @@ nav a:focus-visible::after {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+.scroll-nav a::before {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.scroll-nav a::after {
+  inset: auto 0.74rem 0.18rem;
+}
+
 .scroll-nav a:hover {
   color: #fff;
 }
@@ -284,6 +349,10 @@ nav a:focus-visible::after {
 .scroll-nav a.is-current {
   background: var(--cobalt);
   color: #fff;
+}
+
+.scroll-nav a.is-current::before {
+  opacity: 0;
 }
 
 /* Hero — generous studio proportions with artistic bottom gradient fade */
@@ -922,16 +991,20 @@ textarea::placeholder {
   width: fit-content;
   padding: 0.28rem 0.78rem;
   border-radius: 99px;
-  background: rgba(49, 87, 213, 0.1);
-  border: 1px solid rgba(49, 87, 213, 0.24);
+  background: rgba(49, 87, 213, 0);
+  border: 1px solid rgba(49, 87, 213, 0);
   font-size: 0.76rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   color: var(--cobalt);
   opacity: 0;
-  transform: translateY(-6px) scale(0.94);
+  transform: translateY(-6px) scale(0.92);
   pointer-events: none;
-  transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    opacity 0.42s ease,
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.38s ease,
+    border-color 0.38s ease;
 }
 
 .area-index::before {
@@ -943,6 +1016,8 @@ textarea::placeholder {
 }
 
 .area-index.is-shown {
+  background: rgba(49, 87, 213, 0.1);
+  border-color: rgba(49, 87, 213, 0.24);
   opacity: 1;
   transform: translateY(0) scale(1);
 }
@@ -2160,6 +2235,10 @@ dialog.doc-confirm[data-theme='wf'] .doc-confirm-go {
   .lang button {
     font-size: 0.82rem;
     padding: 0.38rem 0.58rem;
+  }
+
+  .lang button::after {
+    inset: auto 0.52rem 0.14rem;
   }
 
   h1 {
