@@ -17,4 +17,4 @@
 - **Finestra Privacy (`#privacy-dlg`)**: aperta dal pulsante pillola nel footer (`Privacy e informativa` / `Privacy & Notice`), modale centrato in tema `site` con le 5 sezioni informative in italiano e inglese.
 
 ## Regole vincolanti
-- Nessuna parola spezzata (`hyphens: none`); il nome non va mai coperto dal ritratto; loghi senza cerchi o cornici aggiunte; sezioni raccordate senza stacchi netti; ogni link verso l'esterno richiede conferma esplicita centrata; `prefers-reduced-motion` ripristina tutti i blocchi statici e leggibili.
+- Nessuna parola spezzata (`hyphens: none`); il nome non va mai coperto dal ritratto; loghi senza cerchi o cornici aggiunte; sezioni raccordate senza stacchi netti; ogni link verso l'esterno richiede conferma esplicita centrata; `prefers-reduced-motion` ripristina tutti i blocchi statici e leggibili; eventuali varianti della copertina LinkedIn in `docs-privati/` seguono le linee guida cromatiche, spaziali (`3168 × 792 px` PNG 4:1) e tipografiche (`Archivo`) indicate in `GUIDA_BRAND_E_ASSET.md`.
