@@ -32,7 +32,7 @@ Valorizza un profilo eclettico tra amministrazione/processo, progettazione tecni
 | `src/modules/confirm.ts` | Modale `<dialog>` compatta centrata per conferme di uscita (`site` \| `mip` \| `wf`) |
 | `src/modules/contact.ts`, `emailGuard.ts`, `transitions.ts`, `lang.ts` | Invio Web3Forms / copia email offuscata a runtime (`emailGuard.ts`), calendario a schermo quasi intero (`#dlg`), View Transitions, lingua |
 | `src/styles/main.css` | Stile unico completo (Hero, Contatti, Competenze, Progetti Online uniformati, `.journey-band`, `#drawer`, `#doc-confirm`, `#privacy-dlg`) |
-| `docs-privati/copertina-linkedin.png` | Copertina LinkedIn dedicata (`1584 × 396 px`, sfondo `#E9E7E4`, bagliore bianco avatar, doppia elica e tipografia `Archivo`) |
+| `docs-privati/copertina-linkedin*.png` | Copertine LinkedIn HiDPI (`3168 × 792 px` PNG, versione pre-zoomata e 1×) coordinate al sito |
 | `public/assets/` | `ritratto.webp`, `archivo.woff2`, `favicon.svg` (`DC`), loghi ufficiali (`mip-lockup.svg`, `wf.ico`) |
 
 ## 5. Stato verifiche e punti aperti

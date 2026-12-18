@@ -17,5 +17,5 @@
 - `src/modules/lang.ts` & `src/modules/transitions.ts`: persistenza lingua `localStorage` e View Transitions con fallback `prefers-reduced-motion`.
 
 ## Solo repository (esclusi da `dist/`)
-- `README.md`, `.gitignore`, `src/`, `docs-privati/` (inclusa `copertina-linkedin.png` a `1584 × 396 px`), `.github/workflows/`, `server.js` (anteprima locale), escludendo `node_modules/`, `dist/`, `.playwright-cli/` e `.aistudio/`.
+- `README.md`, `.gitignore`, `src/`, `docs-privati/` (incluse `copertina-linkedin.png` e `copertina-linkedin-1x.png` a `3168 × 792 px` PNG), `.github/workflows/`, `server.js` (anteprima locale), escludendo `node_modules/`, `dist/`, `.playwright-cli/` e `.aistudio/`.
 - Mai caricare CV, numeri di telefono o chiavi private.
