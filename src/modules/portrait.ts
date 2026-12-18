@@ -102,6 +102,8 @@ void main() {
 `;
 
 export interface PortraitController {
+  ready: Promise<void>;
+  startEntry: () => void;
   setScrollBlur: (blurAmount: number, scaleAmount: number) => void;
   destroy: () => void;
 }
@@ -111,6 +113,8 @@ export function initPortraitWebGL(
   fallbackImg: HTMLImageElement,
 ): PortraitController {
   const noop: PortraitController = {
+    ready: Promise.resolve(),
+    startEntry: () => {},
     setScrollBlur: () => {},
     destroy: () => {},
   };
@@ -201,7 +205,12 @@ export function initPortraitWebGL(
   const mesh = new Mesh(gl, { geometry, program });
 
   let imageReady = false;
+  let entryStarted = false;
   let entryStart = 0;
+  let resolveReady!: () => void;
+  const ready = new Promise<void>((resolve) => {
+    resolveReady = resolve;
+  });
 
   const resize = () => {
     if (destroyed) return;
@@ -217,8 +226,11 @@ export function initPortraitWebGL(
     rafId = 0;
     if (destroyed || !isVisible || !imageReady) return;
 
-    if (entryStart === 0) entryStart = now;
-    const elapsed = Math.min(1, (now - entryStart) / 900);
+    let elapsed = 0;
+    if (entryStarted) {
+      if (entryStart === 0) entryStart = now;
+      elapsed = Math.min(1, (now - entryStart) / 900);
+    }
     const easedEntry = 1 - Math.pow(1 - elapsed, 3);
 
     const dx = targetPointer.x - currentPointer.x;
@@ -247,7 +259,9 @@ export function initPortraitWebGL(
     renderer.render({ scene: mesh });
 
     // Stop loop cleanly once entry focus and pointer motion settle
-    if (elapsed < 1 || !pointerSettled) {
+    if (entryStarted && (elapsed < 1 || !pointerSettled)) {
+      rafId = requestAnimationFrame(renderFrame);
+    } else if (!pointerSettled) {
       rafId = requestAnimationFrame(renderFrame);
     }
   };
@@ -304,26 +318,55 @@ export function initPortraitWebGL(
     { threshold: 0.01 },
   );
 
-  const activateCanvas = () => {
+  const activateCanvas = async () => {
     if (destroyed || imageReady) return;
+    if (typeof fallbackImg.decode === 'function') {
+      await fallbackImg.decode().catch(() => {});
+    }
+    if (destroyed || imageReady) return;
+
     texture.image = fallbackImg;
     imageReady = true;
     fallbackImg.insertAdjacentElement('afterend', canvas);
     resize();
+
+    // Silent warm-up draw: compiles GLSL program and uploads 1024x1024 texture before reveal frame 1
+    program.uniforms.uProgress.value = 0.0;
+    program.uniforms.uBlur.value = 1.4;
+    applyLayerTransform(currentPointer.x, currentPointer.y);
+    renderer.render({ scene: mesh });
+
     ro.observe(fallbackImg);
     ro.observe(stage);
     io.observe(stage);
     stage.classList.add('webgl-ready');
-    scheduleRender();
+    resolveReady();
+    if (entryStarted) {
+      scheduleRender();
+    }
   };
 
   if (fallbackImg.complete && fallbackImg.naturalWidth > 0) {
-    activateCanvas();
+    void activateCanvas();
   } else {
-    fallbackImg.addEventListener('load', activateCanvas, { once: true });
+    fallbackImg.addEventListener(
+      'load',
+      () => {
+        void activateCanvas();
+      },
+      { once: true },
+    );
+    fallbackImg.addEventListener('error', () => resolveReady(), { once: true });
   }
 
   return {
+    ready,
+    startEntry() {
+      if (destroyed || entryStarted) return;
+      entryStarted = true;
+      entryStart = 0;
+      scheduleRender();
+    },
     setScrollBlur(blurAmount: number, scaleAmount: number) {
       scrollBlur = Math.max(0, blurAmount);
       scrollScale = Math.max(1, scaleAmount);
@@ -332,6 +375,7 @@ export function initPortraitWebGL(
     },
     destroy() {
       destroyed = true;
+      resolveReady();
       if (rafId) cancelAnimationFrame(rafId);
       ro.disconnect();
       io.disconnect();

@@ -1,6 +1,13 @@
 import '@fontsource-variable/lora';
 import './styles/main.css';
 
+import {
+  renderAreasPanelsHtml,
+  renderAreasTabsHtml,
+  renderPrivacyBlocksHtml,
+  renderWorkPanelsHtml,
+  renderWorkTabsHtml,
+} from './data/renderHtml';
 import { SITE, tr } from './data/site';
 import { openExternalConfirm } from './modules/confirm';
 import { initContact } from './modules/contact';
@@ -18,7 +25,7 @@ import {
 } from './modules/motion';
 import { initPortraitWebGL } from './modules/portrait';
 import { withViewTransition } from './modules/transitions';
-import type { BiText, Lang, Project } from './types';
+import type { BiText, Lang } from './types';
 
 function isBiText(value: unknown): value is BiText {
   return (
@@ -40,7 +47,7 @@ const portraitImg = document.querySelector<HTMLImageElement>('img.me');
 const portraitController =
   stage && portraitImg
     ? initPortraitWebGL(stage, portraitImg)
-    : { setScrollBlur: () => {}, destroy: () => {} };
+    : { ready: Promise.resolve(), startEntry: () => {}, setScrollBlur: () => {}, destroy: () => {} };
 
 const docs = initDocs(getLang);
 const contact = initContact(getLang);
@@ -121,20 +128,7 @@ function render(): void {
 
   const privacyBody = document.getElementById('privacy-dlg-body');
   if (privacyBody) {
-    const blocks = SITE.t.privacySections.map((sec) => {
-      const block = document.createElement('div');
-      block.className = 'privacy-block';
-      const h4 = document.createElement('h4');
-      h4.textContent = tr(sec.heading, lang);
-      const p = document.createElement('p');
-      p.textContent = tr(sec.text, lang);
-      block.append(h4, p);
-      return block;
-    });
-    const footnote = document.createElement('p');
-    footnote.className = 'privacy-footnote';
-    footnote.textContent = tr(SITE.t.privacyFootnote, lang);
-    privacyBody.replaceChildren(...blocks, footnote);
+    privacyBody.innerHTML = renderPrivacyBlocksHtml(SITE.t.privacySections, SITE.t.privacyFootnote, lang);
   }
 
   const msgTextarea = document.querySelector<HTMLTextAreaElement>('#msg textarea');
@@ -147,14 +141,7 @@ function render(): void {
   const areasContainer = document.getElementById('areas');
 
   if (areasTabs) {
-    areasTabs.innerHTML = SITE.areas
-      .map(
-        (area, idx) =>
-          `<button class="area-tab" type="button" role="tab" aria-selected="${String(
-            idx === activeAreaIndex,
-          )}" data-area-index="${idx}">${tr(area.title, lang)}</button>`,
-      )
-      .join('');
+    areasTabs.innerHTML = renderAreasTabsHtml(SITE.areas, lang, activeAreaIndex);
 
     areasTabs.querySelectorAll<HTMLButtonElement>('.area-tab').forEach((tab) => {
       tab.addEventListener('click', () => {
@@ -166,38 +153,14 @@ function render(): void {
   }
 
   if (areasContainer) {
-    const totalStr = String(SITE.areas.length).padStart(2, '0');
-    const activeCount = `${String(activeAreaIndex + 1).padStart(2, '0')} / ${totalStr}`;
-    areasContainer.innerHTML = `
-      <div class="areas-counter-bar" aria-hidden="true">
-        <span class="area-index is-shown" id="area-desktop-counter">${activeCount}</span>
-      </div>
-      ${SITE.areas
-        .map(
-          (area, idx) => `
-            <article class="${idx === activeAreaIndex ? 'is-active' : ''}">
-              <span class="area-index" aria-hidden="true">${String(idx + 1).padStart(2, '0')} / ${totalStr}</span>
-              <h3>${tr(area.title, lang)}</h3>
-              <ul>${area.items.map((item) => `<li>${tr(item, lang)}</li>`).join('')}</ul>
-            </article>
-          `,
-        )
-        .join('')}
-    `;
+    areasContainer.innerHTML = renderAreasPanelsHtml(SITE.areas, lang, activeAreaIndex);
   }
 
   const workTabs = document.getElementById('work-tabs');
   const projectsContainer = document.getElementById('projects');
 
   if (workTabs) {
-    workTabs.innerHTML = SITE.projects
-      .map(
-        (project, idx) =>
-          `<button class="work-tab" type="button" role="tab" data-theme="${project.id}" aria-selected="${String(
-            idx === activeProjectIndex,
-          )}" data-project-index="${idx}">${project.name}</button>`,
-      )
-      .join('');
+    workTabs.innerHTML = renderWorkTabsHtml(SITE.projects, activeProjectIndex);
 
     workTabs.querySelectorAll<HTMLButtonElement>('.work-tab').forEach((tab) => {
       tab.addEventListener('click', () => {
@@ -209,41 +172,13 @@ function render(): void {
   }
 
   if (projectsContainer) {
-    const totalProjectsStr = String(SITE.projects.length).padStart(2, '0');
-    const activeProjectCount = `${String(activeProjectIndex + 1).padStart(2, '0')} / ${totalProjectsStr}`;
-
-    projectsContainer.innerHTML = `
-      <div class="work-counter-bar" aria-hidden="true">
-        <span class="area-index is-shown" id="work-desktop-counter">${activeProjectCount}</span>
-      </div>
-      ${SITE.projects
-        .map((project: Project, idx: number) => {
-          const headerRowHtml =
-            project.id === 'mip'
-              ? `<div class="project-logo-wrap">
-                   <img class="mip-lockup" src="/assets/mip-lockup.svg" alt="${project.name}">
-                   <h3 class="sr-only">${project.name}</h3>
-                 </div>`
-              : `<div class="project-logo-wrap wf-lockup">
-                   <img class="logo" src="/assets/wf.ico" alt="">
-                   <h3>${project.name}</h3>
-                 </div>`;
-
-          return `
-            <article class="project ${project.id}${idx === activeProjectIndex ? ' is-active' : ''}">
-              ${headerRowHtml}
-              <p class="project-badges">${tr(project.badges, lang)}</p>
-              <p class="project-desc">${tr(project.text, lang)}</p>
-              <div class="actions">
-                <a class="btn main" href="${project.url}" data-ext="visit" data-project="${project.id}" target="_blank" rel="noopener">${tr(SITE.t.visit, lang)}</a>
-                <a class="btn" href="${project.repo}" data-ext="repo" data-project="${project.id}" target="_blank" rel="noopener">Repository</a>
-                <button class="btn" type="button" data-docs="${project.id}">${tr(SITE.t.docs, lang)} (${project.docs.length})</button>
-              </div>
-            </article>
-          `;
-        })
-        .join('')}
-    `;
+    projectsContainer.innerHTML = renderWorkPanelsHtml(
+      SITE.projects,
+      lang,
+      tr(SITE.t.visit, lang),
+      tr(SITE.t.docs, lang),
+      activeProjectIndex,
+    );
 
     projectsContainer.querySelectorAll<HTMLAnchorElement>('[data-ext]').forEach((link) => {
       link.addEventListener('click', (e) => {

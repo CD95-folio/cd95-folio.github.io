@@ -106,31 +106,59 @@ header {
 
 nav {
   display: flex;
-  gap: 1.5rem;
+  gap: 0.55rem;
   align-items: center;
 }
 
 nav a {
   position: relative;
-  padding-block: 0.2rem;
+  z-index: 1;
+  padding: 0.42rem 0.82rem;
+  border-radius: 99px;
   text-decoration: none;
   font-weight: 600;
   white-space: nowrap;
 }
 
+nav a::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.46);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 14px rgba(21, 25, 37, 0.08);
+  opacity: 0;
+  transform: scaleX(0.65);
+  transform-origin: left center;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 nav a::after {
   content: '';
   position: absolute;
-  inset: auto 0 -0.1rem;
+  inset: auto 0.82rem 0.2rem;
   height: 2px;
   background: currentColor;
   transform: scaleX(0);
   transform-origin: left center;
-  transition: transform 0.25s ease;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+nav a.is-current::before,
+nav a:hover::before,
+nav a:focus-visible::before {
+  opacity: 1;
+  transform: scaleX(1);
 }
 
 nav a.is-current::after,
-nav a:hover::after {
+nav a:hover::after,
+nav a:focus-visible::after {
   transform: scaleX(1);
 }
 
@@ -274,7 +302,7 @@ footer::before {
   --x: 50%;
   --y: 32%;
   position: relative;
-  height: clamp(28rem, 68svh, 46rem);
+  height: clamp(32rem, 72svh, 48rem);
   overflow: hidden;
   background:
     radial-gradient(circle at var(--x) var(--y), #d4cec6, transparent 55%),
@@ -299,12 +327,12 @@ footer::before {
 
 h1 {
   position: absolute;
-  top: 8%;
+  top: clamp(5.85rem, 11svh, 6.8rem);
   left: 0;
   width: 100%;
   z-index: 2;
   text-align: center;
-  font-size: min(11.2vw, 12svh);
+  font-size: min(10.4vw, 10.6svh);
   font-weight: 900;
   line-height: 0.88;
   pointer-events: none;
@@ -329,7 +357,7 @@ h1 i {
   left: 50%;
   translate: -50%;
   z-index: 1;
-  height: 64%;
+  height: 58%;
   width: auto;
   max-width: none;
   aspect-ratio: 1;
@@ -362,6 +390,10 @@ h1 i {
 
 .copy p {
   font-size: clamp(0.96rem, 2.1vw, 1.05rem);
+}
+
+.copy p[data-t='sub'] {
+  white-space: pre-line;
 }
 
 .availability {
@@ -415,12 +447,12 @@ h1 i {
   }
 
   .stage h1 {
-    top: 7%;
-    font-size: min(10.6vw, 11.4svh);
+    top: clamp(5.5rem, 8.5svh, 6.2rem);
+    font-size: min(9.8vw, 10.2svh);
   }
 
   .stage .me {
-    height: 73%;
+    height: 67%;
   }
 
   .copy {
@@ -621,9 +653,13 @@ textarea::placeholder {
 }
 
 .pane output {
-  min-height: 1.4rem;
+  min-height: 0;
   font-size: 0.95rem;
   color: var(--sky);
+}
+
+.pane output:empty {
+  display: none;
 }
 
 .pane output.is-success {
@@ -953,6 +989,8 @@ textarea::placeholder {
 
   .area-tab {
     position: relative;
+    display: grid;
+    align-items: center;
     overflow: hidden;
     font: 650 clamp(1.02rem, 1.15vw, 1.14rem) / 1.32 Archivo, system-ui, sans-serif;
     text-align: left;
@@ -964,6 +1002,19 @@ textarea::placeholder {
     color: #151925b8;
     cursor: pointer;
     transition: color 0.2s, background-color 0.2s;
+  }
+
+  .area-tab > span,
+  .area-tab::after {
+    grid-area: 1 / 1;
+  }
+
+  .area-tab::after {
+    content: attr(data-label);
+    font-weight: 750;
+    letter-spacing: -0.015em;
+    visibility: hidden;
+    pointer-events: none;
   }
 
   .area-tab::before {
@@ -986,6 +1037,7 @@ textarea::placeholder {
 
   .area-tab[aria-selected='true'] {
     font-weight: 750;
+    letter-spacing: -0.015em;
     color: var(--night);
     background: rgba(49, 87, 213, 0.09);
     box-shadow: inset 4px 0 0 rgba(49, 87, 213, 0.25);
@@ -2058,17 +2110,34 @@ dialog.doc-confirm[data-theme='wf'] .doc-confirm-go {
 
 @media (max-width: 600px) {
   header {
-    padding: 0.95rem 5.8rem 0.95rem 0.9rem;
+    padding: 0.9rem 5.6rem 0.9rem 0.75rem;
   }
 
   nav {
-    gap: 0.85rem;
-    font-size: 0.88rem;
+    gap: 0.2rem;
+    font-size: 0.86rem;
+  }
+
+  nav a {
+    padding: 0.34rem 0.56rem;
+  }
+
+  nav a::after {
+    inset: auto 0.56rem 0.16rem;
   }
 
   .lang button {
     font-size: 0.82rem;
     padding: 0.38rem 0.58rem;
+  }
+
+  h1 {
+    top: clamp(4.8rem, 11svh, 5.8rem);
+    font-size: min(10.8vw, 10.6svh);
+  }
+
+  .me {
+    height: 60%;
   }
 
   dialog#dlg {
@@ -2086,8 +2155,16 @@ dialog.doc-confirm[data-theme='wf'] .doc-confirm-go {
 
 @media (max-width: 375px) {
   nav {
-    gap: 0.6rem;
-    font-size: 0.8rem;
+    gap: 0.12rem;
+    font-size: 0.78rem;
+  }
+
+  nav a {
+    padding: 0.3rem 0.44rem;
+  }
+
+  nav a::after {
+    inset: auto 0.44rem 0.14rem;
   }
 
   .scroll-nav a {

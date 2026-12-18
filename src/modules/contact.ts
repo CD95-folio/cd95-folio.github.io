@@ -218,7 +218,7 @@ export function initContact(getLang: () => Lang): ContactController {
       return;
     }
 
-    if (!privacyCheck?.checked) {
+    if (!privacyCheck || !privacyCheck.checked) {
       setOutputStatus(tr(SITE.t.sendPrivacyRequired, lang), 'warn');
       privacyCheck?.focus();
       return;
@@ -249,7 +249,7 @@ export function initContact(getLang: () => Lang): ContactController {
           replyto: senderEmail,
           from_name: 'Portfolio Daniele Celestino',
           subject: `[cd95-folio] ${subject}`,
-          message: bodyText,
+          message: `Oggetto / Subject: ${subject}\n\n${bodyText}`,
           botcheck: false,
         }),
         signal: controller.signal,

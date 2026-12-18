@@ -25,6 +25,8 @@
     />
     <meta name="twitter:image" content="https://cd95-folio.github.io/assets/og.jpg" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=dc2" />
+    <link rel="preload" as="font" type="font/woff2" href="/assets/archivo.woff2" crossorigin />
+    <link rel="preload" as="image" type="image/webp" href="/assets/ritratto.webp" fetchpriority="high" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -81,6 +83,8 @@
             alt="Daniele Celestino"
             width="1024"
             height="1024"
+            fetchpriority="high"
+            decoding="async"
           />
         </div>
         <div class="copy">
@@ -116,11 +120,11 @@
               <span data-t="consentBeforeLink"></span><button type="button" class="inline-link-btn" id="msg-privacy-open" data-t="consentLink"></button><span data-t="consentAfterLink"></span><span data-t="consentAltPrefix"></span><a class="inline-link" data-linkedin target="_blank" rel="noopener">LinkedIn</a>.
             </label>
           </div>
+          <output role="status" aria-live="polite"></output>
           <div class="msg-actions">
             <button type="submit" class="btn main" id="msg-submit" data-t="send"></button>
             <button type="button" class="btn" id="copy-email" data-t="copyEmail"></button>
           </div>
-          <output role="status" aria-live="polite"></output>
         </form>
 
         <div id="cal2" class="pane" hidden>

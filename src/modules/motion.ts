@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+import { buildPathLut, samplePathLut } from './journeyLut';
 import type { PortraitController } from './portrait';
 import { prefersReducedMotion } from './transitions';
 
@@ -183,6 +184,7 @@ export function initMotion(options: MotionOptions): void {
   }
 
   if (calm) {
+    portrait.startEntry();
     mm?.revert();
     document.querySelectorAll<HTMLElement>('.areas article, .work-panels article.project').forEach((el) => {
       el.classList.add('is-active');
@@ -211,7 +213,8 @@ export function initMotion(options: MotionOptions): void {
       const text = span.textContent ?? '';
       span.innerHTML = [...text].map((ch) => `<i>${ch}</i>`).join('');
     });
-    gsap.fromTo(
+
+    const revealTween = gsap.fromTo(
       'h1 i',
       { yPercent: 85, opacity: 0, filter: 'blur(14px)' },
       {
@@ -221,8 +224,38 @@ export function initMotion(options: MotionOptions): void {
         stagger: 0.045,
         duration: 0.9,
         ease: 'power3.out',
+        paused: true,
       },
     );
+
+    let entryLaunched = false;
+    const launchHeroEntry = () => {
+      if (entryLaunched) return;
+      entryLaunched = true;
+      window.removeEventListener('scroll', onEarlyScroll);
+      ScrollTrigger.refresh();
+      requestAnimationFrame(() => {
+        revealTween.play(0);
+        portrait.startEntry();
+      });
+    };
+
+    const onEarlyScroll = () => {
+      if (window.scrollY > 10) launchHeroEntry();
+    };
+    window.addEventListener('scroll', onEarlyScroll, { passive: true });
+
+    if (window.scrollY > 10) {
+      launchHeroEntry();
+    } else {
+      const fontsReady = document.fonts ? document.fonts.ready.catch(() => {}) : Promise.resolve();
+      const maxPreloadWait = new Promise<void>((resolve) => {
+        window.setTimeout(resolve, 450);
+      });
+      void Promise.race([Promise.all([fontsReady, portrait.ready]), maxPreloadWait]).then(() => {
+        launchHeroEntry();
+      });
+    }
   }
 
   mm?.revert();
@@ -469,6 +502,8 @@ export function initMotion(options: MotionOptions): void {
 
     const lenA = lineA.getTotalLength();
     const lenB = lineB.getTotalLength();
+    const lutA = buildPathLut((distance) => lineA.getPointAtLength(distance), lenA, 256);
+    const lutB = buildPathLut((distance) => lineB.getPointAtLength(distance), lenB, 256);
 
     lineA.style.strokeDasharray = `${lenA}`;
     lineB.style.strokeDasharray = `${lenB}`;
@@ -491,18 +526,18 @@ export function initMotion(options: MotionOptions): void {
       lineA.style.strokeDashoffset = (lenA * (1 - pA)).toFixed(2);
       lineB.style.strokeDashoffset = (lenB * (1 - pB)).toFixed(2);
 
+      const ptA = samplePathLut(lutA, pA);
+
       if (maskRect) {
-        const tipA = lineA.getPointAtLength(pA * lenA);
-        maskRect.setAttribute('height', String(Math.max(85, tipA.y + 4)));
+        maskRect.setAttribute('height', String(Math.max(85, ptA.y + 4)));
       }
 
       if (headA) {
-        const ptA = lineA.getPointAtLength(pA * lenA);
         headA.setAttribute('transform', `translate(${ptA.x.toFixed(2)} ${ptA.y.toFixed(2)})`);
       }
 
       if (headB) {
-        const ptB = lineB.getPointAtLength(pB * lenB);
+        const ptB = samplePathLut(lutB, pB);
         headB.setAttribute('transform', `translate(${ptB.x.toFixed(2)} ${ptB.y.toFixed(2)})`);
       }
 
