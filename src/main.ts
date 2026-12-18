@@ -316,6 +316,12 @@ privacyDlg?.addEventListener('click', (e) => {
   if (e.target === privacyDlg) closePrivacyDialog();
 });
 
+const dinoOpenBtn = document.getElementById('dino-open') as HTMLButtonElement | null;
+dinoOpenBtn?.addEventListener('click', async () => {
+  const { openDinoGame } = await import('./modules/dinoGame');
+  openDinoGame({ getLang, triggerEl: dinoOpenBtn });
+});
+
 const fabDock = document.querySelector<HTMLElement>('.fab-dock');
 
 window.addEventListener(

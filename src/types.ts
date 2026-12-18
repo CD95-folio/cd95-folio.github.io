@@ -91,6 +91,7 @@ export interface SiteStrings {
   privacyTitle: BiText;
   privacySections: readonly { heading: BiText; text: BiText }[];
   privacyFootnote: BiText;
+  dinoBtn: BiText;
 }
 
 export interface SiteData {

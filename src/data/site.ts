@@ -65,6 +65,7 @@ export const SITE: SiteData = {
     calLoading: ['Caricamento calendario Google…', 'Loading Google calendar…'],
     privacyBtn: ['Privacy e informativa', 'Privacy & Notice'],
     privacyTitle: ['Informativa Privacy', 'Privacy Notice'],
+    dinoBtn: ['Pausa Dino', 'Dino Break'],
     ...TONE_PACKS[ACTIVE_TONE],
   },
   areas: [

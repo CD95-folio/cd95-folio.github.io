@@ -6,7 +6,7 @@
 - File copiati da `public/`: `favicon.svg`, `assets/` (`ritratto.webp`, `archivo.woff2`, `archivo-LICENSE.txt`, `og.jpg`, `mip-lockup.svg`, `wf.ico`). Rimossi fallback `assets/bb/`, allegati temporanei `assets/aistudio/` e icona inutilizzata `mip.svg`.
 
 ## Moduli sorgente (`src/`)
-- `src/main.ts`: orchestrazione lingua, binding modali uscita per `Visita il sito`, `Repository`, `Documenti` e `LinkedIn`, collegamento moduli.
+- `src/main.ts`: orchestrazione lingua, binding modali uscita per `Visita il sito`, `Repository`, `Documenti` e `LinkedIn`, collegamento moduli e import dinamico su click di `#dino-open`.
 - `src/data/site.ts`, `src/data/tone.ts`, `src/data/renderHtml.ts`, `src/data/prerender.ts` & `src/types.ts`: testi bilingui `it`/`en`, selettore unico `ACTIVE_TONE` (`'colloquial'` | `'formal'`), generatori HTML condivisi e pre-rendering statico in `vite.config.ts` (zero email in chiaro).
 - `src/modules/confirm.ts`: controller unico della modale di conferma esterna centrata a temi (`site` | `mip` | `wf`).
 - `src/modules/docs.ts`: cassetto laterale documenti a tema progetto con reindirizzamento confermato a GitHub.
@@ -14,6 +14,7 @@
 - `src/modules/emailGuard.ts`: decodifica a runtime dell'indirizzo email con offset numerico (zero email in chiaro in HTML/JS statici).
 - `src/modules/portrait.ts` & `src/modules/deviceProfile.ts`: profilo hardware adattivo (`tier`, `webglDpr` su CPU/RAM/touch) e WebGL (`ogl`) premoltiplicato per il ritratto (decodifica + warm-up shader anticipato, messa a fuoco iniziale/scroll, luce morbida ai bordi con dedup coordinate `--x`/`--y` e parallasse contenuta al puntatore).
 - `src/modules/motion.ts` & `src/modules/journeyLut.ts`: Lenis, ScrollTrigger (Hero sincronizzato con font/WebGL, stage `position: sticky` nativi su `.areas-track` e `.work-track`, rivelazioni mobile), scroll-spy con quote cache (`measureNavLayout()`) a zero reflow e tabella LUT `Float32Array` per `.journey-band` (inclusi tracciati ombra vettoriali).
+- `src/modules/dinoGame.ts` & `src/modules/dinoEngine.ts`: chunk separato caricato solo al clic su `#dino-open` (Canvas 2D `<dialog id="dino-dlg">`, fisica pura testata in `dinoEngine.test.ts`, nota bilingue origini/privacy e salvataggio `'dc-dino-best'` in `localStorage` solo dopo partita giocata con `score > 0`).
 - `src/modules/lang.ts` & `src/modules/transitions.ts`: persistenza lingua `localStorage` e View Transitions con fallback `prefers-reduced-motion`.
 
 ## Solo repository (esclusi da `dist/`)

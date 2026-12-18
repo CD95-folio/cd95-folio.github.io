@@ -1,0 +1,275 @@
+export const WORLD_W = 640;
+export const WORLD_H = 200;
+export const GROUND_Y = 164;
+
+export const DINO_X = 56;
+export const DINO_W = 28;
+export const DINO_H = 34;
+export const DINO_DUCK_H = 21;
+
+export const FLYER_MIN_SCORE = 120;
+export const NIGHT_START_SCORE = 240;
+export const NIGHT_CYCLE_SPAN = 420;
+export const NIGHT_PHASE_LEN = 170;
+
+const GRAVITY = 1950;
+const JUMP_VELOCITY = -640;
+const FAST_FALL_ACCEL = 2600;
+const BASE_SPEED = 275;
+const MAX_SPEED = 530;
+const SPEED_RAMP = 9.5;
+const JUMP_BUFFER_WINDOW = 0.11;
+const COYOTE_WINDOW = 0.06;
+
+export type DinoPhase = 'idle' | 'playing' | 'gameover';
+export type ObstacleKind = 'single' | 'double' | 'tall' | 'flyer';
+
+export interface DinoObstacle {
+  id: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  kind: ObstacleKind;
+}
+
+export interface DinoState {
+  phase: DinoPhase;
+  y: number;
+  vy: number;
+  onGround: boolean;
+  ducking: boolean;
+  speed: number;
+  distance: number;
+  score: number;
+  best: number;
+  hasPlayed: boolean;
+  coyoteTimer: number;
+  jumpBufferTimer: number;
+  spawnTimer: number;
+  nextObstacleId: number;
+  obstacles: DinoObstacle[];
+  runCycle: number;
+  squashX: number;
+  squashY: number;
+  nightBlend: number;
+}
+
+export interface DinoInput {
+  jumpPressed: boolean;
+  jumpHeld: boolean;
+  duckHeld: boolean;
+}
+
+const OBSTACLE_PRESETS: Record<ObstacleKind, { w: number; h: number }> = {
+  single: { w: 18, h: 32 },
+  double: { w: 32, h: 28 },
+  tall: { w: 20, h: 42 },
+  flyer: { w: 30, h: 18 },
+};
+
+// Three Chrome-style flyer heights (baseline Y from top):
+// - Low (GROUND_Y - 12): jump over
+// - Mid (GROUND_Y - 24): duck under OR jump over (keeps tap-only mobile 100% playable)
+// - High (GROUND_Y - 46): safe overhead unless jumping into it
+const FLYER_HEIGHT_OFFSETS = [12, 24, 46] as const;
+
+export function isNightScore(score: number): boolean {
+  if (score < NIGHT_START_SCORE) return false;
+  return (score - NIGHT_START_SCORE) % NIGHT_CYCLE_SPAN < NIGHT_PHASE_LEN;
+}
+
+export function createDinoState(storedBest = 0): DinoState {
+  return {
+    phase: 'idle',
+    y: GROUND_Y,
+    vy: 0,
+    onGround: true,
+    ducking: false,
+    speed: BASE_SPEED,
+    distance: 0,
+    score: 0,
+    best: Math.max(0, Math.floor(storedBest)),
+    hasPlayed: false,
+    coyoteTimer: 0,
+    jumpBufferTimer: 0,
+    spawnTimer: 0.75,
+    nextObstacleId: 1,
+    obstacles: [],
+    runCycle: 0,
+    squashX: 1,
+    squashY: 1,
+    nightBlend: 0,
+  };
+}
+
+export function startDinoRun(state: DinoState): DinoState {
+  return {
+    ...createDinoState(state.best),
+    phase: 'playing',
+    hasPlayed: true,
+  };
+}
+
+export function getDinoHitbox(state: DinoState): { x: number; y: number; w: number; h: number } {
+  const height = state.ducking && state.onGround ? DINO_DUCK_H : DINO_H;
+  const width = state.ducking && state.onGround ? DINO_W + 6 : DINO_W;
+  // Forgiving inner hitbox (+5px horizontal, +4px vertical) for crisp arcade fairness
+  return {
+    x: DINO_X + 5,
+    y: state.y - height + 4,
+    w: width - 10,
+    h: height - 8,
+  };
+}
+
+export function boxesOverlap(
+  a: { x: number; y: number; w: number; h: number },
+  b: { x: number; y: number; w: number; h: number },
+): boolean {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+export function stepDinoState(
+  state: DinoState,
+  rawDt: number,
+  input: DinoInput,
+  randomFn: () => number = Math.random,
+): DinoState {
+  if (state.phase !== 'playing') {
+    return state;
+  }
+
+  const dt = Math.min(Math.max(rawDt, 0), 0.05);
+  const next: DinoState = {
+    ...state,
+    obstacles: state.obstacles.map((o) => ({ ...o })),
+  };
+
+  if (input.jumpPressed) {
+    next.jumpBufferTimer = JUMP_BUFFER_WINDOW;
+  } else {
+    next.jumpBufferTimer = Math.max(0, next.jumpBufferTimer - dt);
+  }
+
+  if (next.onGround) {
+    next.coyoteTimer = COYOTE_WINDOW;
+  } else {
+    next.coyoteTimer = Math.max(0, next.coyoteTimer - dt);
+  }
+
+  next.ducking = input.duckHeld;
+
+  if (next.jumpBufferTimer > 0 && next.coyoteTimer > 0) {
+    next.vy = JUMP_VELOCITY;
+    next.onGround = false;
+    next.ducking = false;
+    next.coyoteTimer = 0;
+    next.jumpBufferTimer = 0;
+    next.squashX = 0.86;
+    next.squashY = 1.16;
+  }
+
+  if (!input.jumpHeld && next.vy < -180) {
+    next.vy *= 0.58;
+  }
+
+  if (!next.onGround) {
+    const accel = input.duckHeld ? GRAVITY + FAST_FALL_ACCEL : GRAVITY;
+    next.vy += accel * dt;
+    next.y += next.vy * dt;
+
+    if (next.y >= GROUND_Y) {
+      next.y = GROUND_Y;
+      next.vy = 0;
+      next.onGround = true;
+      next.squashX = 1.18;
+      next.squashY = 0.82;
+    }
+  }
+
+  // Smooth spring back to neutral scale
+  const damp = 1 - Math.exp(-16 * dt);
+  next.squashX += (1 - next.squashX) * damp;
+  next.squashY += (1 - next.squashY) * damp;
+
+  const elapsedSec = next.distance / BASE_SPEED;
+  next.speed = Math.min(MAX_SPEED, BASE_SPEED + elapsedSec * SPEED_RAMP);
+  next.distance += next.speed * dt;
+  next.score = Math.floor(next.distance * 0.045);
+  next.runCycle += next.speed * dt * 0.055;
+
+  // Smooth day <-> night transition
+  const targetNight = isNightScore(next.score) ? 1 : 0;
+  const nightDamp = 1 - Math.exp(-3.4 * dt);
+  next.nightBlend += (targetNight - next.nightBlend) * nightDamp;
+  if (Math.abs(targetNight - next.nightBlend) < 0.002) {
+    next.nightBlend = targetNight;
+  }
+
+  // Move and cull obstacles (flyers glide slightly faster for classic arcade feel)
+  for (const obs of next.obstacles) {
+    const speedMult = obs.kind === 'flyer' ? 1.06 : 1;
+    obs.x -= next.speed * speedMult * dt;
+  }
+  next.obstacles = next.obstacles.filter((obs) => obs.x + obs.w > -28);
+
+  // Spawn next obstacle with fair spacing scaled to speed
+  next.spawnTimer -= dt;
+  if (next.spawnTimer <= 0) {
+    const r = randomFn();
+    let kind: ObstacleKind;
+    if (next.score >= FLYER_MIN_SCORE && r >= 0.72) {
+      kind = 'flyer';
+    } else if (r < 0.42) {
+      kind = 'single';
+    } else if (r < 0.72) {
+      kind = 'double';
+    } else {
+      kind = 'tall';
+    }
+
+    const preset = OBSTACLE_PRESETS[kind];
+    let y = GROUND_Y;
+    if (kind === 'flyer') {
+      const tierRoll = randomFn();
+      const tier = tierRoll < 0.34 ? 0 : tierRoll < 0.72 ? 1 : 2;
+      y = GROUND_Y - FLYER_HEIGHT_OFFSETS[tier];
+    }
+
+    next.obstacles.push({
+      id: next.nextObstacleId++,
+      x: WORLD_W + 24,
+      y,
+      w: preset.w,
+      h: preset.h,
+      kind,
+    });
+    const minGap = Math.max(0.64, 1.06 - (next.speed - BASE_SPEED) / 900);
+    const gapVariance = 0.48 * randomFn();
+    next.spawnTimer = minGap + gapVariance;
+  }
+
+  // Check collisions
+  const dinoBox = getDinoHitbox(next);
+  for (const obs of next.obstacles) {
+    const padX = obs.kind === 'flyer' ? 4 : 3;
+    const padTop = obs.kind === 'flyer' ? 3 : 4;
+    const padBottom = obs.kind === 'flyer' ? 2 : 0;
+    const obsBox = {
+      x: obs.x + padX,
+      y: obs.y - obs.h + padTop,
+      w: obs.w - padX * 2,
+      h: obs.h - padTop - padBottom,
+    };
+    if (boxesOverlap(dinoBox, obsBox)) {
+      next.phase = 'gameover';
+      if (next.score > next.best) {
+        next.best = next.score;
+      }
+      break;
+    }
+  }
+
+  return next;
+}

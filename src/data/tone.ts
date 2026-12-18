@@ -134,8 +134,8 @@ export const TONE_PACKS: Record<ToneStyle, ToneCopy> = {
       {
         heading: ['Cookie e memoria del browser', 'Cookies & local storage'],
         text: [
-          'Questo sito non utilizza cookie di tracciamento, profilazione o analytics. Salva unicamente la lingua scelta (IT / EN) nel localStorage del tuo browser.',
-          'This site uses no tracking, profiling, or analytics cookies. It only stores your chosen language (IT / EN) in your browser localStorage.',
+          'Questo sito non utilizza cookie di tracciamento, profilazione o analytics. Salva in localStorage la lingua scelta (IT / EN) e, solo se giochi al mini-gioco opzionale nel footer, l’eventuale record personale.',
+          'This site uses no tracking, profiling, or analytics cookies. It only stores your chosen language (IT / EN) in localStorage and, only if you play the optional footer mini-game, your local high score.',
         ],
       },
       {
@@ -254,8 +254,8 @@ export const TONE_PACKS: Record<ToneStyle, ToneCopy> = {
       {
         heading: ['Cookie e memoria del browser', 'Cookies & local storage'],
         text: [
-          'Questo sito non utilizza cookie di tracciamento, profilazione o analytics. Salva unicamente la lingua scelta (IT / EN) nel localStorage del Suo browser.',
-          'This site uses no tracking, profiling, or analytics cookies. It only stores your chosen language (IT / EN) in your browser localStorage.',
+          'Questo sito non utilizza cookie di tracciamento, profilazione o analytics. Salva in localStorage la lingua scelta (IT / EN) e, esclusivamente qualora utilizzi il mini-gioco opzionale nel footer, l’eventuale punteggio migliore.',
+          'This site uses no tracking, profiling, or analytics cookies. It only stores your chosen language (IT / EN) in localStorage and, solely if you play the optional footer mini-game, your local high score.',
         ],
       },
       {
