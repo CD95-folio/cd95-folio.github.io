@@ -48,7 +48,7 @@ const COPY: Record<Lang, DinoStrings> = {
     startBtn: 'Avvia',
     overTitle: 'Partita terminata',
     retryBtn: 'Rigioca',
-    hint: 'Spazio / ↑ salta · ↓ / scorri giù abbassa · Esc chiudi',
+    hint: 'Spazio / ↑ / Tap salta · ↓ abbassa · Esc chiudi',
     originNote:
       'Mini-runner originale in Canvas 2D ispirato ai classici giochi offline dei browser. Nessun tracciamento: l’eventuale record resta sul dispositivo solo se giochi.',
     duckLabel: 'Abbassa',
@@ -63,7 +63,7 @@ const COPY: Record<Lang, DinoStrings> = {
     startBtn: 'Start',
     overTitle: 'Game over',
     retryBtn: 'Play again',
-    hint: 'Space / ↑ jump · ↓ / swipe down duck · Esc close',
+    hint: 'Space / ↑ / Tap jump · ↓ duck · Esc close',
     originNote:
       'Original Canvas 2D mini-runner inspired by classic offline browser games. No tracking: an optional high score is saved on your device only if you play.',
     duckLabel: 'Duck',
@@ -430,7 +430,6 @@ function createDinoDialog(): { dlg: HTMLDialogElement; prepareOpen: () => void }
   let jumpHeld = false;
   let duckHeld = false;
   let jumpQueued = false;
-  let tapHoldTimer = 0;
   let bestSavedThisRun = false;
   let listenersAttached = false;
   let previousBodyState: string | undefined;
@@ -478,14 +477,12 @@ function createDinoDialog(): { dlg: HTMLDialogElement; prepareOpen: () => void }
     jumpHeld = false;
     duckHeld = false;
     jumpQueued = false;
-    tapHoldTimer = 0;
   };
 
   const beginRun = () => {
     state = startDinoRun(state);
     bestSavedThisRun = false;
     jumpQueued = false;
-    tapHoldTimer = 0;
     lastTime = performance.now();
     syncHud();
     startBtn.blur();
@@ -506,14 +503,9 @@ function createDinoDialog(): { dlg: HTMLDialogElement; prepareOpen: () => void }
 
     if (state.phase === 'playing') {
       const prevScore = state.score;
-      const effectiveJumpHeld = jumpHeld || tapHoldTimer > 0;
-      if (tapHoldTimer > 0) {
-        tapHoldTimer = Math.max(0, tapHoldTimer - dt);
-      }
-
       state = stepDinoState(state, dt, {
         jumpPressed: jumpQueued,
-        jumpHeld: effectiveJumpHeld,
+        jumpHeld,
         duckHeld,
       });
       jumpQueued = false;
@@ -558,7 +550,6 @@ function createDinoDialog(): { dlg: HTMLDialogElement; prepareOpen: () => void }
     } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
       e.preventDefault();
       duckHeld = true;
-      tapHoldTimer = 0;
     } else if (e.code === 'Enter' && state.phase !== 'playing') {
       e.preventDefault();
       beginRun();
@@ -577,7 +568,6 @@ function createDinoDialog(): { dlg: HTMLDialogElement; prepareOpen: () => void }
     jumpHeld = false;
     duckHeld = false;
     jumpQueued = false;
-    tapHoldTimer = 0;
   };
 
   const handleResize = () => {
@@ -586,31 +576,25 @@ function createDinoDialog(): { dlg: HTMLDialogElement; prepareOpen: () => void }
     drawScene(ctx, state, cam);
   };
 
-  // Touch swipe state: prevents accidental jump before swipe-down duck!
+  // Chrome-style instant touch jump on pointerdown, with silent swipe-down bonus for duck / fast-fall
   let touchPointerId: number | null = null;
   let touchStartY = 0;
-  let touchGesture: 'pending' | 'duck' | 'jump' = 'pending';
+  let touchSwipedDuck = false;
 
   const handleCanvasPointerDown = (e: PointerEvent) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
 
     if (e.pointerType === 'touch') {
-      if (state.phase !== 'playing') {
-        beginRun();
-        return;
-      }
       touchPointerId = e.pointerId;
       touchStartY = e.clientY;
-      touchGesture = 'pending';
+      touchSwipedDuck = false;
       try {
         canvas.setPointerCapture(e.pointerId);
       } catch {
         // Ignore capture issues on synthetic pointers
       }
-      return;
     }
 
-    // Mouse / pen click jumps immediately
     if (state.phase !== 'playing') {
       beginRun();
       jumpQueued = true;
@@ -622,33 +606,23 @@ function createDinoDialog(): { dlg: HTMLDialogElement; prepareOpen: () => void }
   };
 
   const handleCanvasPointerMove = (e: PointerEvent) => {
-    if (touchPointerId !== e.pointerId || touchGesture !== 'pending') return;
-    const dy = e.clientY - touchStartY;
-    if (dy >= 16) {
-      touchGesture = 'duck';
+    if (touchPointerId !== e.pointerId || touchSwipedDuck) return;
+    if (e.clientY - touchStartY >= 22) {
+      touchSwipedDuck = true;
       jumpHeld = false;
-      tapHoldTimer = 0;
       duckHeld = true;
-    } else if (dy <= -14) {
-      touchGesture = 'jump';
-      jumpQueued = true;
-      jumpHeld = true;
     }
   };
 
   const handleCanvasPointerUp = (e: PointerEvent) => {
     if (touchPointerId === e.pointerId) {
-      if (touchGesture === 'pending' && state.phase === 'playing') {
-        // Crisp short tap jump with brief hold so arc isn't prematurely cut
-        jumpQueued = true;
-        tapHoldTimer = 0.16;
-      } else if (touchGesture === 'duck') {
+      if (touchSwipedDuck) {
         duckHeld = false;
-      } else if (touchGesture === 'jump') {
+      } else {
         jumpHeld = false;
       }
       touchPointerId = null;
-      touchGesture = 'pending';
+      touchSwipedDuck = false;
       return;
     }
     jumpHeld = false;
@@ -658,11 +632,12 @@ function createDinoDialog(): { dlg: HTMLDialogElement; prepareOpen: () => void }
     e.preventDefault();
     if (state.phase !== 'playing') {
       beginRun();
+      jumpQueued = true;
+      jumpHeld = true;
       return;
     }
     jumpQueued = true;
     jumpHeld = true;
-    tapHoldTimer = 0;
     try {
       jumpBtn.setPointerCapture(e.pointerId);
     } catch {
@@ -678,7 +653,6 @@ function createDinoDialog(): { dlg: HTMLDialogElement; prepareOpen: () => void }
     e.preventDefault();
     if (state.phase !== 'playing') return;
     jumpHeld = false;
-    tapHoldTimer = 0;
     duckHeld = true;
     try {
       duckBtn.setPointerCapture(e.pointerId);
@@ -712,10 +686,6 @@ function createDinoDialog(): { dlg: HTMLDialogElement; prepareOpen: () => void }
   duckBtn.addEventListener('pointerdown', handlePadDuckDown);
   duckBtn.addEventListener('pointerup', handlePadDuckUp);
   duckBtn.addEventListener('pointercancel', handlePadDuckUp);
-
-  dlg.addEventListener('click', (e) => {
-    if (e.target === dlg) closeModal();
-  });
 
   const prepareOpen = () => {
     previousBodyState = document.body.dataset.dinoState;
