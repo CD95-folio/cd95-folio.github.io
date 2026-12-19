@@ -34,6 +34,8 @@ interface DinoStrings {
   retryBtn: string;
   hint: string;
   originNote: string;
+  duckLabel: string;
+  jumpLabel: string;
 }
 
 const COPY: Record<Lang, DinoStrings> = {
@@ -46,9 +48,11 @@ const COPY: Record<Lang, DinoStrings> = {
     startBtn: 'Avvia',
     overTitle: 'Partita terminata',
     retryBtn: 'Rigioca',
-    hint: 'Spazio / ↑ / Tap salta · ↓ / scorri giù abbassa · Esc chiudi',
+    hint: 'Spazio / ↑ salta · ↓ / scorri giù abbassa · Esc chiudi',
     originNote:
       'Mini-runner originale in Canvas 2D ispirato ai classici giochi offline dei browser. Nessun tracciamento: l’eventuale record resta sul dispositivo solo se giochi.',
+    duckLabel: 'Abbassa',
+    jumpLabel: 'Salta',
   },
   en: {
     title: 'Dino Break',
@@ -59,11 +63,30 @@ const COPY: Record<Lang, DinoStrings> = {
     startBtn: 'Start',
     overTitle: 'Game over',
     retryBtn: 'Play again',
-    hint: 'Space / ↑ / Tap jump · ↓ / swipe down duck · Esc close',
+    hint: 'Space / ↑ jump · ↓ / swipe down duck · Esc close',
     originNote:
       'Original Canvas 2D mini-runner inspired by classic offline browser games. No tracking: an optional high score is saved on your device only if you play.',
+    duckLabel: 'Duck',
+    jumpLabel: 'Jump',
   },
 };
+
+interface DinoCamera {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  portraitCrop: boolean;
+}
+
+function getCamera(): DinoCamera {
+  const portraitNarrow = window.innerWidth <= 620 && window.innerHeight >= window.innerWidth;
+  if (portraitNarrow) {
+    // Chrome-style responsive horizontal crop: keeps dino & obstacles big and readable on vertical phones
+    return { x: 20, y: 18, w: 396, h: 176, portraitCrop: true };
+  }
+  return { x: 0, y: 0, w: WORLD_W, h: WORLD_H, portraitCrop: false };
+}
 
 function readBestSafely(): number {
   try {
@@ -218,6 +241,17 @@ function drawObstacle(
     ctx.fillRect(obs.x + 26, topY + 9, 5, 4);
     ctx.fillStyle = accentColor;
     ctx.fillRect(obs.x + 20, topY, 6, 3);
+  } else if (obs.kind === 'triple') {
+    ctx.fillRect(obs.x + 4, topY + 7, 5, obs.h - 7);
+    ctx.fillRect(obs.x + 19, topY, 6, obs.h);
+    ctx.fillRect(obs.x + 35, topY + 5, 5, obs.h - 5);
+    ctx.fillRect(obs.x, topY + 13, 4, 4);
+    ctx.fillRect(obs.x + 15, topY + 10, 4, 4);
+    ctx.fillRect(obs.x + 25, topY + 12, 4, 4);
+    ctx.fillRect(obs.x + 40, topY + 11, 4, 4);
+    ctx.fillStyle = accentColor;
+    ctx.fillRect(obs.x + 19, topY, 6, 3);
+    ctx.fillRect(obs.x + 35, topY + 5, 5, 3);
   } else {
     // Tall pylon barrier
     ctx.fillRect(obs.x + 6, topY, 8, obs.h);
@@ -228,14 +262,14 @@ function drawObstacle(
   }
 }
 
-function drawScene(ctx: CanvasRenderingContext2D, state: DinoState): void {
+function drawScene(ctx: CanvasRenderingContext2D, state: DinoState, cam: DinoCamera): void {
   const n = state.nightBlend;
   const bgColor = mixRgb(DAY_BG, NIGHT_BG, n);
   const fgColor = mixRgb(NIGHT_BG, DAY_BG, n);
   const accentColor = mixRgb(DAY_ACCENT, NIGHT_ACCENT, n);
 
   ctx.fillStyle = bgColor;
-  ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+  ctx.fillRect(cam.x, cam.y, cam.w, cam.h);
 
   // Night stars & geometric crescent moon fading smoothly with nightBlend
   if (n > 0.04) {
@@ -243,17 +277,21 @@ function drawScene(ctx: CanvasRenderingContext2D, state: DinoState): void {
     ctx.fillStyle = mixRgb(DAY_ACCENT, NIGHT_ACCENT, 1, n * 0.72);
     for (const [sx, sy, sz] of STARS) {
       const px = (sx - starOffset + WORLD_W) % WORLD_W;
-      ctx.fillRect(Math.round(px), sy, sz, sz);
+      ctx.fillRect(Math.round(px), sy + (cam.portraitCrop ? 10 : 0), sz, sz);
     }
 
-    const moonX = Math.round(((WORLD_W - 76 - state.distance * 0.04) % (WORLD_W + 40) + WORLD_W + 40) % (WORLD_W + 40) - 20);
+    const moonSpan = cam.w + 40;
+    const moonX = Math.round(
+      cam.x + (((cam.w - 48 - state.distance * 0.04) % moonSpan) + moonSpan) % moonSpan - 20,
+    );
+    const moonY = cam.portraitCrop ? 42 : 34;
     ctx.fillStyle = mixRgb(DAY_ACCENT, NIGHT_ACCENT, 1, n * 0.85);
     ctx.beginPath();
-    ctx.arc(moonX, 34, 9, 0, Math.PI * 2);
+    ctx.arc(moonX, moonY, 9, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = bgColor;
     ctx.beginPath();
-    ctx.arc(moonX - 3.5, 32, 7.5, 0, Math.PI * 2);
+    ctx.arc(moonX - 3.5, moonY - 2, 7.5, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -262,17 +300,17 @@ function drawScene(ctx: CanvasRenderingContext2D, state: DinoState): void {
   const cloudShift = (state.distance * 0.22) % 320;
   for (let i = -1; i < 3; i++) {
     const cx = i * 320 - cloudShift + 140;
-    ctx.fillRect(cx, 38, 38, 3);
-    ctx.fillRect(cx + 95, 58, 22, 2);
+    ctx.fillRect(cx, cam.portraitCrop ? 48 : 38, 38, 3);
+    ctx.fillRect(cx + 95, cam.portraitCrop ? 68 : 58, 22, 2);
   }
 
   // Ground line & parallax ticks
   ctx.fillStyle = fgColor;
-  ctx.fillRect(0, GROUND_Y, WORLD_W, 2);
+  ctx.fillRect(cam.x, GROUND_Y, cam.w, 2);
 
   ctx.fillStyle = mixRgb(NIGHT_BG, DAY_BG, n, 0.26);
   const groundOffset = state.distance % 48;
-  for (let gx = -groundOffset; gx < WORLD_W + 48; gx += 48) {
+  for (let gx = cam.x - groundOffset; gx < cam.x + cam.w + 48; gx += 48) {
     ctx.fillRect(Math.round(gx), GROUND_Y + 7, 10, 2);
     ctx.fillRect(Math.round(gx + 22), GROUND_Y + 12, 4, 2);
   }
@@ -319,12 +357,16 @@ function syncDialogCopy(dlg: HTMLDialogElement, lang: Lang): void {
   const bestLbl = dlg.querySelector<HTMLElement>('.dino-best-lbl');
   const hintEl = dlg.querySelector<HTMLElement>('.dino-hint');
   const originEl = dlg.querySelector<HTMLElement>('.dino-origin');
+  const duckBtn = dlg.querySelector<HTMLButtonElement>('.dino-pad-duck');
+  const jumpBtn = dlg.querySelector<HTMLButtonElement>('.dino-pad-jump');
   if (titleEl) titleEl.textContent = c.title;
   if (closeX) closeX.setAttribute('aria-label', c.close);
   if (scoreLbl) scoreLbl.textContent = c.scoreLabel;
   if (bestLbl) bestLbl.textContent = c.bestLabel;
   if (hintEl) hintEl.textContent = c.hint;
   if (originEl) originEl.textContent = c.originNote;
+  if (duckBtn) duckBtn.setAttribute('aria-label', c.duckLabel);
+  if (jumpBtn) jumpBtn.setAttribute('aria-label', c.jumpLabel);
 }
 
 function createDinoDialog(): { dlg: HTMLDialogElement; prepareOpen: () => void } {
@@ -335,7 +377,7 @@ function createDinoDialog(): { dlg: HTMLDialogElement; prepareOpen: () => void }
   dlg.setAttribute('aria-labelledby', 'dino-dlg-title');
 
   dlg.innerHTML = `
-    <div class="doc-confirm-head">
+    <div class="doc-confirm-head dino-head">
       <div class="dino-head-brand">
         <svg class="dino-badge-icon" viewBox="0 0 24 24" aria-hidden="true">
           <path fill="currentColor" d="M11 3h8v4h-3v2h2v2h-5v3h2v3h-2v4h-2.5v-3.5H8V21H5.5v-5.5L3 13v-2.5h3v2h2.5V8H11V3Zm3.5 1.5v1.8h1.8V4.5h-1.8Z"/>
@@ -357,6 +399,14 @@ function createDinoDialog(): { dlg: HTMLDialogElement; prepareOpen: () => void }
         <button type="button" class="btn main dino-start-btn" data-start="true"></button>
       </div>
     </div>
+    <div class="dino-touch-pad" aria-hidden="false">
+      <button type="button" class="dino-pad-btn dino-pad-duck">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <button type="button" class="dino-pad-btn dino-pad-jump">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M6 15l6-6 6 6"/></svg>
+      </button>
+    </div>
     <p class="dino-hint"></p>
     <p class="dino-origin"></p>
   `;
@@ -370,22 +420,28 @@ function createDinoDialog(): { dlg: HTMLDialogElement; prepareOpen: () => void }
   const bestWrap = dlg.querySelector<HTMLElement>('.dino-best-wrap')!;
   const bestVal = dlg.querySelector<HTMLElement>('#dino-best-val')!;
   const closeX = dlg.querySelector<HTMLButtonElement>('.dino-x')!;
+  const duckBtn = dlg.querySelector<HTMLButtonElement>('.dino-pad-duck')!;
+  const jumpBtn = dlg.querySelector<HTMLButtonElement>('.dino-pad-jump')!;
 
   let state = createDinoState(readBestSafely());
+  let cam = getCamera();
   let rafId = 0;
   let lastTime = 0;
   let jumpHeld = false;
   let duckHeld = false;
   let jumpQueued = false;
+  let tapHoldTimer = 0;
   let bestSavedThisRun = false;
   let listenersAttached = false;
   let previousBodyState: string | undefined;
 
   const configureHiDpiCanvas = () => {
+    cam = getCamera();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = WORLD_W * dpr;
-    canvas.height = WORLD_H * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    canvas.width = Math.round(cam.w * dpr);
+    canvas.height = Math.round(cam.h * dpr);
+    canvas.style.aspectRatio = `${cam.w} / ${cam.h}`;
+    ctx.setTransform(dpr, 0, 0, dpr, -cam.x * dpr, -cam.y * dpr);
   };
 
   const syncHud = () => {
@@ -422,12 +478,14 @@ function createDinoDialog(): { dlg: HTMLDialogElement; prepareOpen: () => void }
     jumpHeld = false;
     duckHeld = false;
     jumpQueued = false;
+    tapHoldTimer = 0;
   };
 
   const beginRun = () => {
     state = startDinoRun(state);
     bestSavedThisRun = false;
     jumpQueued = false;
+    tapHoldTimer = 0;
     lastTime = performance.now();
     syncHud();
     startBtn.blur();
@@ -448,9 +506,14 @@ function createDinoDialog(): { dlg: HTMLDialogElement; prepareOpen: () => void }
 
     if (state.phase === 'playing') {
       const prevScore = state.score;
+      const effectiveJumpHeld = jumpHeld || tapHoldTimer > 0;
+      if (tapHoldTimer > 0) {
+        tapHoldTimer = Math.max(0, tapHoldTimer - dt);
+      }
+
       state = stepDinoState(state, dt, {
         jumpPressed: jumpQueued,
-        jumpHeld,
+        jumpHeld: effectiveJumpHeld,
         duckHeld,
       });
       jumpQueued = false;
@@ -468,7 +531,7 @@ function createDinoDialog(): { dlg: HTMLDialogElement; prepareOpen: () => void }
       }
     }
 
-    drawScene(ctx, state);
+    drawScene(ctx, state, cam);
 
     if (state.phase === 'playing') {
       rafId = requestAnimationFrame(tick);
@@ -495,6 +558,7 @@ function createDinoDialog(): { dlg: HTMLDialogElement; prepareOpen: () => void }
     } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
       e.preventDefault();
       duckHeld = true;
+      tapHoldTimer = 0;
     } else if (e.code === 'Enter' && state.phase !== 'playing') {
       e.preventDefault();
       beginRun();
@@ -513,15 +577,40 @@ function createDinoDialog(): { dlg: HTMLDialogElement; prepareOpen: () => void }
     jumpHeld = false;
     duckHeld = false;
     jumpQueued = false;
+    tapHoldTimer = 0;
   };
 
-  let pointerStartY: number | null = null;
-  let pointerDuckActive = false;
+  const handleResize = () => {
+    if (!dlg.open) return;
+    configureHiDpiCanvas();
+    drawScene(ctx, state, cam);
+  };
 
-  const handlePointerJump = (e: PointerEvent) => {
+  // Touch swipe state: prevents accidental jump before swipe-down duck!
+  let touchPointerId: number | null = null;
+  let touchStartY = 0;
+  let touchGesture: 'pending' | 'duck' | 'jump' = 'pending';
+
+  const handleCanvasPointerDown = (e: PointerEvent) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
-    pointerStartY = e.clientY;
-    pointerDuckActive = false;
+
+    if (e.pointerType === 'touch') {
+      if (state.phase !== 'playing') {
+        beginRun();
+        return;
+      }
+      touchPointerId = e.pointerId;
+      touchStartY = e.clientY;
+      touchGesture = 'pending';
+      try {
+        canvas.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore capture issues on synthetic pointers
+      }
+      return;
+    }
+
+    // Mouse / pen click jumps immediately
     if (state.phase !== 'playing') {
       beginRun();
       jumpQueued = true;
@@ -532,22 +621,74 @@ function createDinoDialog(): { dlg: HTMLDialogElement; prepareOpen: () => void }
     jumpHeld = true;
   };
 
-  const handlePointerMove = (e: PointerEvent) => {
-    if (pointerStartY === null || state.phase !== 'playing') return;
-    if (!pointerDuckActive && e.clientY - pointerStartY >= 22) {
-      pointerDuckActive = true;
+  const handleCanvasPointerMove = (e: PointerEvent) => {
+    if (touchPointerId !== e.pointerId || touchGesture !== 'pending') return;
+    const dy = e.clientY - touchStartY;
+    if (dy >= 16) {
+      touchGesture = 'duck';
       jumpHeld = false;
+      tapHoldTimer = 0;
       duckHeld = true;
+    } else if (dy <= -14) {
+      touchGesture = 'jump';
+      jumpQueued = true;
+      jumpHeld = true;
     }
   };
 
-  const handlePointerUp = () => {
-    jumpHeld = false;
-    pointerStartY = null;
-    if (pointerDuckActive) {
-      pointerDuckActive = false;
-      duckHeld = false;
+  const handleCanvasPointerUp = (e: PointerEvent) => {
+    if (touchPointerId === e.pointerId) {
+      if (touchGesture === 'pending' && state.phase === 'playing') {
+        // Crisp short tap jump with brief hold so arc isn't prematurely cut
+        jumpQueued = true;
+        tapHoldTimer = 0.16;
+      } else if (touchGesture === 'duck') {
+        duckHeld = false;
+      } else if (touchGesture === 'jump') {
+        jumpHeld = false;
+      }
+      touchPointerId = null;
+      touchGesture = 'pending';
+      return;
     }
+    jumpHeld = false;
+  };
+
+  const handlePadJumpDown = (e: PointerEvent) => {
+    e.preventDefault();
+    if (state.phase !== 'playing') {
+      beginRun();
+      return;
+    }
+    jumpQueued = true;
+    jumpHeld = true;
+    tapHoldTimer = 0;
+    try {
+      jumpBtn.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore capture issues
+    }
+  };
+
+  const handlePadJumpUp = () => {
+    jumpHeld = false;
+  };
+
+  const handlePadDuckDown = (e: PointerEvent) => {
+    e.preventDefault();
+    if (state.phase !== 'playing') return;
+    jumpHeld = false;
+    tapHoldTimer = 0;
+    duckHeld = true;
+    try {
+      duckBtn.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore capture issues
+    }
+  };
+
+  const handlePadDuckUp = () => {
+    duckHeld = false;
   };
 
   const closeModal = () => {
@@ -560,10 +701,17 @@ function createDinoDialog(): { dlg: HTMLDialogElement; prepareOpen: () => void }
 
   startBtn.addEventListener('click', beginRun);
   closeX.addEventListener('click', closeModal);
-  canvas.addEventListener('pointerdown', handlePointerJump);
-  canvas.addEventListener('pointermove', handlePointerMove);
-  canvas.addEventListener('pointerup', handlePointerUp);
-  canvas.addEventListener('pointercancel', handlePointerUp);
+  canvas.addEventListener('pointerdown', handleCanvasPointerDown);
+  canvas.addEventListener('pointermove', handleCanvasPointerMove);
+  canvas.addEventListener('pointerup', handleCanvasPointerUp);
+  canvas.addEventListener('pointercancel', handleCanvasPointerUp);
+
+  jumpBtn.addEventListener('pointerdown', handlePadJumpDown);
+  jumpBtn.addEventListener('pointerup', handlePadJumpUp);
+  jumpBtn.addEventListener('pointercancel', handlePadJumpUp);
+  duckBtn.addEventListener('pointerdown', handlePadDuckDown);
+  duckBtn.addEventListener('pointerup', handlePadDuckUp);
+  duckBtn.addEventListener('pointercancel', handlePadDuckUp);
 
   dlg.addEventListener('click', (e) => {
     if (e.target === dlg) closeModal();
@@ -574,12 +722,13 @@ function createDinoDialog(): { dlg: HTMLDialogElement; prepareOpen: () => void }
     state = createDinoState(readBestSafely());
     configureHiDpiCanvas();
     syncHud();
-    drawScene(ctx, state);
+    drawScene(ctx, state, cam);
     if (!listenersAttached) {
       listenersAttached = true;
       window.addEventListener('keydown', handleKeyDown);
       window.addEventListener('keyup', handleKeyUp);
       window.addEventListener('blur', handleBlur);
+      window.addEventListener('resize', handleResize);
     }
   };
 
@@ -590,6 +739,7 @@ function createDinoDialog(): { dlg: HTMLDialogElement; prepareOpen: () => void }
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
       window.removeEventListener('blur', handleBlur);
+      window.removeEventListener('resize', handleResize);
     }
     if (previousBodyState === undefined) {
       delete document.body.dataset.dinoState;

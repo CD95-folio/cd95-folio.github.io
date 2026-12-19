@@ -2165,6 +2165,14 @@ dialog.doc-confirm.privacy-dlg {
 dialog.dino-dlg,
 dialog.doc-confirm.dino-dlg {
   width: min(44rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 1rem);
+  overflow: hidden;
+}
+
+dialog.dino-dlg[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
 }
 
 dialog.dino-dlg::backdrop {
@@ -2211,6 +2219,7 @@ dialog.dino-dlg::backdrop {
   overflow: hidden;
   border: 1.5px solid rgba(21, 25, 37, 0.16);
   background: var(--light);
+  min-height: 0;
 }
 
 .dino-canvas {
@@ -2251,6 +2260,38 @@ dialog.dino-dlg::backdrop {
   font-size: 0.9rem;
 }
 
+.dino-touch-pad {
+  display: none;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+}
+
+.dino-pad-btn {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  height: 2.75rem;
+  border-radius: 0.75rem;
+  border: 1.5px solid rgba(21, 25, 37, 0.18);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--night);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dino-pad-btn svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.dino-pad-btn:active {
+  background: var(--cobalt);
+  border-color: var(--cobalt);
+  color: #fff;
+}
+
 .dino-hint {
   font-size: 0.82rem;
   color: #4b5563;
@@ -2263,6 +2304,102 @@ dialog.dino-dlg::backdrop {
   color: #4b5563;
   padding-top: 0.55rem;
   border-top: 1px solid rgba(21, 25, 37, 0.12);
+}
+
+@media (pointer: coarse), (max-width: 720px), (max-height: 540px) {
+  .dino-touch-pad {
+    display: grid;
+  }
+}
+
+@media (max-width: 620px) {
+  dialog.dino-dlg,
+  dialog.doc-confirm.dino-dlg {
+    width: calc(100vw - 1rem);
+    padding: 0.9rem 0.75rem 0.85rem;
+  }
+
+  .dino-hud {
+    font-size: 0.76rem;
+    gap: 0.5rem;
+  }
+
+  .dino-head-right {
+    gap: 0.5rem;
+  }
+
+  .dino-hint {
+    font-size: 0.76rem;
+  }
+}
+
+@media (max-height: 540px) {
+  dialog.dino-dlg,
+  dialog.doc-confirm.dino-dlg {
+    width: min(50rem, calc(100vw - 1rem));
+    max-height: calc(100dvh - 0.5rem);
+    padding: 0.45rem 0.6rem 0.5rem;
+    gap: 0.35rem;
+  }
+
+  .dino-head {
+    gap: 0.5rem;
+  }
+
+  .dino-badge-icon {
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+
+  dialog.dino-dlg .doc-confirm-head h3 {
+    font-size: 0.92rem;
+  }
+
+  dialog.dino-dlg .doc-confirm-x {
+    width: 1.85rem;
+    height: 1.85rem;
+    font-size: 1.05rem;
+  }
+
+  .dino-stage-wrap {
+    flex: 1 1 auto;
+    align-self: center;
+    max-width: calc(100% - 7.2rem);
+    display: grid;
+    place-items: center;
+    border-radius: 0.65rem;
+  }
+
+  .dino-canvas {
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    max-height: calc(100dvh - 4.2rem);
+  }
+
+  .dino-touch-pad {
+    position: absolute;
+    inset: 56% 0.6rem auto 0.6rem;
+    transform: translateY(-50%);
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .dino-pad-btn {
+    pointer-events: auto;
+    width: 2.9rem;
+    height: 2.9rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+    border-color: rgba(21, 25, 37, 0.24);
+  }
+
+  .dino-hint,
+  .dino-origin {
+    display: none;
+  }
 }
 
 dialog.doc-confirm[data-theme='mip'] {

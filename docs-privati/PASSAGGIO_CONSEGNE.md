@@ -16,7 +16,7 @@ Valorizza un profilo eclettico tra amministrazione/processo, progettazione tecni
 
 ## 3. Dati e riferimenti attivi
 - **Email e modulo**: invio diretto via **Web3Forms** (piano gratuito, doppio honeypot + timer anti-fretta 4s, senza captcha, feedback `<output>` sopra `.msg-actions`) + copia indirizzo offuscato in `emailGuard.ts` + alternativa LinkedIn.
-- **LinkedIn**: `https://www.linkedin.com/in/daniele-celestino-665a5a416`
+- **LinkedIn**: `https://www.linkedin.com/in/celestinodaniele`
 - **Prenotazione Google**: `https://calendar.app.google/MXSQZmf9hXD7bAKeA` (calendario ufficiale incorporato on-demand dentro la scheda, regole lun–ven 9–18, 1 ora, videocall).
 - **Palette landing**: `#151925` (notte), `#3157D5` (cobalto), `#C3D2EE` (azzurro), `#A69D93` (fondale Hero), `#E9E7E4` (luce).
 - **Font**: `Archivo` variabile locale (`public/assets/archivo.woff2`); `Lora Variable` (`@fontsource-variable/lora`) esclusivamente per tema `Mani in Pasta`.

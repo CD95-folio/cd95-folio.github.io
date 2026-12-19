@@ -8,6 +8,7 @@ export const DINO_H = 34;
 export const DINO_DUCK_H = 21;
 
 export const FLYER_MIN_SCORE = 120;
+export const TRIPLE_MIN_SCORE = 260;
 export const NIGHT_START_SCORE = 240;
 export const NIGHT_CYCLE_SPAN = 420;
 export const NIGHT_PHASE_LEN = 170;
@@ -16,13 +17,13 @@ const GRAVITY = 1950;
 const JUMP_VELOCITY = -640;
 const FAST_FALL_ACCEL = 2600;
 const BASE_SPEED = 275;
-const MAX_SPEED = 530;
-const SPEED_RAMP = 9.5;
+const MAX_SPEED = 640;
+const SPEED_RAMP = 10.5;
 const JUMP_BUFFER_WINDOW = 0.11;
 const COYOTE_WINDOW = 0.06;
 
 export type DinoPhase = 'idle' | 'playing' | 'gameover';
-export type ObstacleKind = 'single' | 'double' | 'tall' | 'flyer';
+export type ObstacleKind = 'single' | 'double' | 'triple' | 'tall' | 'flyer';
 
 export interface DinoObstacle {
   id: number;
@@ -31,6 +32,7 @@ export interface DinoObstacle {
   w: number;
   h: number;
   kind: ObstacleKind;
+  speedMult: number;
 }
 
 export interface DinoState {
@@ -64,15 +66,16 @@ export interface DinoInput {
 const OBSTACLE_PRESETS: Record<ObstacleKind, { w: number; h: number }> = {
   single: { w: 18, h: 32 },
   double: { w: 32, h: 28 },
+  triple: { w: 46, h: 31 },
   tall: { w: 20, h: 42 },
-  flyer: { w: 30, h: 18 },
+  flyer: { w: 32, h: 20 },
 };
 
 // Three Chrome-style flyer heights (baseline Y from top):
-// - Low (GROUND_Y - 12): jump over
-// - Mid (GROUND_Y - 24): duck under OR jump over (keeps tap-only mobile 100% playable)
-// - High (GROUND_Y - 46): safe overhead unless jumping into it
-const FLYER_HEIGHT_OFFSETS = [12, 24, 46] as const;
+// - Low (GROUND_Y - 10): jump over
+// - Mid (GROUND_Y - 24): head height — ducking underneath is fast & safe
+// - High (GROUND_Y - 46): stay on ground underneath
+const FLYER_HEIGHT_OFFSETS = [10, 24, 46] as const;
 
 export function isNightScore(score: number): boolean {
   if (score < NIGHT_START_SCORE) return false;
@@ -207,23 +210,24 @@ export function stepDinoState(
     next.nightBlend = targetNight;
   }
 
-  // Move and cull obstacles (flyers glide slightly faster for classic arcade feel)
+  // Move and cull obstacles
   for (const obs of next.obstacles) {
-    const speedMult = obs.kind === 'flyer' ? 1.06 : 1;
-    obs.x -= next.speed * speedMult * dt;
+    obs.x -= next.speed * obs.speedMult * dt;
   }
   next.obstacles = next.obstacles.filter((obs) => obs.x + obs.w > -28);
 
-  // Spawn next obstacle with fair spacing scaled to speed
+  // Spawn next obstacle with fair spacing scaled to speed & score
   next.spawnTimer -= dt;
   if (next.spawnTimer <= 0) {
     const r = randomFn();
     let kind: ObstacleKind;
-    if (next.score >= FLYER_MIN_SCORE && r >= 0.72) {
+    if (next.score >= FLYER_MIN_SCORE && r >= 0.68) {
       kind = 'flyer';
-    } else if (r < 0.42) {
+    } else if (next.score >= TRIPLE_MIN_SCORE && r >= 0.5 && r < 0.68) {
+      kind = 'triple';
+    } else if (r < 0.36) {
       kind = 'single';
-    } else if (r < 0.72) {
+    } else if (r < 0.66) {
       kind = 'double';
     } else {
       kind = 'tall';
@@ -231,10 +235,15 @@ export function stepDinoState(
 
     const preset = OBSTACLE_PRESETS[kind];
     let y = GROUND_Y;
+    let speedMult = 1;
+    let spawnedTier = -1;
     if (kind === 'flyer') {
       const tierRoll = randomFn();
-      const tier = tierRoll < 0.34 ? 0 : tierRoll < 0.72 ? 1 : 2;
-      y = GROUND_Y - FLYER_HEIGHT_OFFSETS[tier];
+      // Slightly favor mid-height flyers at higher scores so ducking stays rewarding
+      const midCutoff = next.score >= 400 ? 0.78 : 0.72;
+      spawnedTier = tierRoll < 0.28 ? 0 : tierRoll < midCutoff ? 1 : 2;
+      y = GROUND_Y - FLYER_HEIGHT_OFFSETS[spawnedTier];
+      speedMult = next.score >= 450 ? 1.14 : 1.07;
     }
 
     next.obstacles.push({
@@ -244,10 +253,16 @@ export function stepDinoState(
       w: preset.w,
       h: preset.h,
       kind,
+      speedMult,
     });
-    const minGap = Math.max(0.64, 1.06 - (next.speed - BASE_SPEED) / 900);
-    const gapVariance = 0.48 * randomFn();
-    next.spawnTimer = minGap + gapVariance;
+
+    // Tighter rhythmic gaps at higher scores (always staying solvable)
+    const speedRatio = (next.speed - BASE_SPEED) / (MAX_SPEED - BASE_SPEED);
+    const scoreBonus = Math.min(0.11, next.score / 18000);
+    const minGap = Math.max(0.52, 1.02 - speedRatio * 0.42 - scoreBonus);
+    const gapVariance = Math.max(0.24, 0.44 - speedRatio * 0.16) * randomFn();
+    // Slight tighter follow-up after a mid/high flyer encourages ducking / staying low instead of long jumps
+    next.spawnTimer = spawnedTier >= 1 ? Math.max(0.48, minGap * 0.88 + gapVariance * 0.65) : minGap + gapVariance;
   }
 
   // Check collisions

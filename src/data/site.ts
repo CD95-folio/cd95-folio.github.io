@@ -2,7 +2,7 @@ import type { BiText, Lang, SiteData } from '../types';
 import { ACTIVE_TONE, TONE_PACKS } from './tone';
 
 export const SITE: SiteData = {
-  linkedin: 'https://www.linkedin.com/in/daniele-celestino-665a5a416',
+  linkedin: 'https://www.linkedin.com/in/celestinodaniele',
   booking:
     'https://calendar.google.com/calendar/appointments/schedules/AcZssZ1XTg6nj2wSeMH4GbYut74DJLbS-IVPiJMWTLuQHzn0SiN25RP1DY5pji9qJ5_jV1QjRiCswrVT?gv=true',
   bookingShort: 'https://calendar.app.google/MXSQZmf9hXD7bAKeA',
