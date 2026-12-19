@@ -295,7 +295,7 @@ const closePrivacyDialog = () => {
   if (!privacyDlg?.open) return;
   setScrollLocked(false);
   withViewTransition(() => {
-    privacyDlg.close();
+    if (privacyDlg.open) privacyDlg.close();
   });
 };
 

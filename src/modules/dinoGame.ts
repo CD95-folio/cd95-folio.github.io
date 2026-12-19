@@ -344,7 +344,7 @@ export function openDinoGame(options: OpenDinoOptions): void {
   const dlg = dialogController.dlg;
   if (!dlg.open) {
     withViewTransition(() => {
-      dlg.showModal();
+      if (!dlg.open) dlg.showModal();
     });
   }
 }
@@ -694,7 +694,7 @@ function createDinoDialog(): { dlg: HTMLDialogElement; prepareOpen: () => void }
   const closeModal = () => {
     if (dlg.open) {
       withViewTransition(() => {
-        dlg.close();
+        if (dlg.open) dlg.close();
       });
     }
   };
