@@ -24,6 +24,7 @@ import {
   setScrollLocked,
 } from './modules/motion';
 import { initPortraitWebGL } from './modules/portrait';
+import { initGlassScrollbar } from './modules/scrollbar';
 import { withViewTransition } from './modules/transitions';
 import type { BiText, Lang } from './types';
 
@@ -285,6 +286,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-fab-tab]').forEach((btn) => 
 });
 
 render();
+initGlassScrollbar();
 
 const privacyDlg = document.getElementById('privacy-dlg') as HTMLDialogElement | null;
 const privacyOpenBtns = document.querySelectorAll<HTMLButtonElement>('#privacy-open, #msg-privacy-open');

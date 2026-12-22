@@ -33,6 +33,14 @@ function renderBrandHeader(project: Project): string {
       </div>
     `;
   }
+  if (project.id === 'ats') {
+    return `
+      <div class="doc-brand">
+        <img class="doc-brand-ats" src="/assets/cv-ats-icon.svg" alt="${project.name}" />
+        <h2>${project.name}</h2>
+      </div>
+    `;
+  }
   return `
     <div class="doc-brand">
       <img class="doc-brand-wf" src="/assets/wf.ico" alt="${project.name}" />

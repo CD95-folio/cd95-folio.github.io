@@ -79,16 +79,23 @@ export function renderWorkPanelsHtml(
       </div>
       ${projects
         .map((project, idx) => {
-          const headerRowHtml =
-            project.id === 'mip'
-              ? `<div class="project-logo-wrap">
+          let headerRowHtml: string;
+          if (project.id === 'mip') {
+            headerRowHtml = `<div class="project-logo-wrap">
                    <img class="mip-lockup" src="/assets/mip-lockup.svg" alt="${escapeHtml(project.name)}">
                    <h3 class="sr-only">${escapeHtml(project.name)}</h3>
-                 </div>`
-              : `<div class="project-logo-wrap wf-lockup">
+                 </div>`;
+          } else if (project.id === 'ats') {
+            headerRowHtml = `<div class="project-logo-wrap ats-lockup">
+                   <img class="logo" src="/assets/cv-ats-icon.svg" alt="">
+                   <h3>${escapeHtml(project.name)}</h3>
+                 </div>`;
+          } else {
+            headerRowHtml = `<div class="project-logo-wrap wf-lockup">
                    <img class="logo" src="/assets/wf.ico" alt="">
                    <h3>${escapeHtml(project.name)}</h3>
                  </div>`;
+          }
 
           return `
             <article class="project ${escapeHtml(project.id)}${idx === activeIndex ? ' is-active' : ''}">
@@ -107,6 +114,24 @@ export function renderWorkPanelsHtml(
     `;
 }
 
+export function renderRichPrivacyText(text: string): string {
+  const linkPattern = /\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g;
+  let result = '';
+  let lastIndex = 0;
+
+  for (const match of text.matchAll(linkPattern)) {
+    const index = match.index ?? 0;
+    result += escapeHtml(text.slice(lastIndex, index));
+    const label = escapeHtml(match[1]);
+    const url = escapeHtml(match[2]);
+    result += `<a class="privacy-link" href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+    lastIndex = index + match[0].length;
+  }
+
+  result += escapeHtml(text.slice(lastIndex));
+  return result;
+}
+
 export function renderPrivacyBlocksHtml(
   sections: readonly { heading: BiText; text: BiText }[],
   footnote: BiText,
@@ -115,9 +140,9 @@ export function renderPrivacyBlocksHtml(
   const blocks = sections
     .map(
       (sec) =>
-        `<div class="privacy-block"><h4>${escapeHtml(pick(sec.heading, lang))}</h4><p>${escapeHtml(pick(sec.text, lang))}</p></div>`,
+        `<div class="privacy-block"><h4>${escapeHtml(pick(sec.heading, lang))}</h4><p>${renderRichPrivacyText(pick(sec.text, lang))}</p></div>`,
     )
     .join('');
 
-  return `${blocks}<p class="privacy-footnote">${escapeHtml(pick(footnote, lang))}</p>`;
+  return `${blocks}<p class="privacy-footnote">${renderRichPrivacyText(pick(footnote, lang))}</p>`;
 }

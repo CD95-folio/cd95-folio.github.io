@@ -10,10 +10,11 @@ Professionale e concreta: scrittura compatta, esaustiva e non ripetitiva. Prima 
 - `assets/og.jpg`: immagine anteprima social OpenGraph / Twitter.
 - `assets/mip-lockup.svg`: marchio ufficiale **Mani in Pasta** (usato il lockup nelle card e nel drawer, senza ripetere il titolo testuale sotto il logo).
 - `assets/wf.ico`: icona **Warframe Arsenal** (affiancata al titolo in lockup orizzontale equivalente come scala a Mani in Pasta).
+- `assets/cv-ats-icon.svg`: icona SVG ufficiale **CV Studio ATS** (affiancata al titolo in lockup orizzontale equivalente a Warframe Arsenal).
 
 ## Servizi esterni e uscita dal sito
 - Prenotazioni: Google Calendar Appointment Schedule ufficiale incorporato on-demand nella scheda e nella modale calendario.
-- Documenti e codice progetti: ospitati sui repository pubblici GitHub (`CD95-folio/mani-in-pasta` e `CD95-folio/Warframe-Arsenal`); ogni apertura documento, repository, sito progetto, profilo LinkedIn o calendario in nuova scheda passa da finestra di conferma esterna dedicata.
+- Documenti e codice progetti: ospitati sui repository pubblici GitHub (`CD95-folio/mani-in-pasta`, `CD95-folio/Warframe-Arsenal` e `CD95-folio/cv-studio-ats`); ogni apertura documento, repository, sito progetto, profilo LinkedIn o calendario in nuova scheda passa da finestra di conferma esterna dedicata.
 
 ## Creare una Copertina LinkedIn in tema col sito
 Riferimento attuale in repository: `docs-privati/copertina-linkedin.png` (pre-zoomata, pronta al 100%) e `docs-privati/copertina-linkedin-1x.png` (inquadratura ampia). Per eventuali future varianti rispettare queste regole:

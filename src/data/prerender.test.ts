@@ -17,7 +17,15 @@ test('prerenderIndexHtml populates all semantic sections without exposing email'
   assert.match(rendered, /Strumenti AI, Creazioni Digitali e Collaborazioni/);
   assert.match(rendered, /Mani in Pasta/);
   assert.match(rendered, /Warframe Arsenal/);
+  assert.match(rendered, /CV Studio ATS/);
+  assert.match(rendered, /01 \/ 03/);
   assert.match(rendered, /Informativa Privacy/);
+  assert.match(
+    rendered,
+    /href="https:\/\/docs\.github\.com\/en\/site-policy\/privacy-policies\/github-general-privacy-statement"/,
+  );
+  assert.match(rendered, /href="https:\/\/web3forms\.com\/privacy"/);
+  assert.match(rendered, /href="https:\/\/policies\.google\.com\/privacy"/);
 
   // Hydration attributes preserved for runtime IT/EN switching
   assert.match(rendered, /data-t="head"/);

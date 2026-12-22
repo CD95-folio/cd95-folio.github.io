@@ -45,6 +45,14 @@ export function scrollToSection(el: HTMLElement): void {
   }
 }
 
+export function scrollToImmediate(top: number): void {
+  if (lenis) {
+    lenis.scrollTo(top, { immediate: true });
+  } else {
+    window.scrollTo({ top, behavior: 'auto' });
+  }
+}
+
 export function animateAreaItems(index: number): void {
   if (prefersReducedMotion()) return;
   if (!window.matchMedia('(min-width: 900px) and (min-height: 500px)').matches) return;

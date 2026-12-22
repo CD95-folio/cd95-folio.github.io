@@ -19,7 +19,7 @@ export interface ProjectDoc {
 }
 
 export interface Project {
-  id: 'mip' | 'wf';
+  id: 'mip' | 'wf' | 'ats';
   name: string;
   url: string;
   repo: string;

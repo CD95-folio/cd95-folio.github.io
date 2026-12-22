@@ -113,22 +113,22 @@ export const TONE_PACKS: Record<ToneStyle, ToneCopy> = {
       {
         heading: ['Titolare e natura del sito', 'Data controller & site purpose'],
         text: [
-          'Sito personale informativo di Daniele Celestino. Non vende servizi, non profila gli utenti e non archivia dati personali su database proprietari.',
-          'Personal portfolio of Daniele Celestino. It sells no services, performs no user profiling, and stores no personal data on proprietary databases.',
+          'Sito personale informativo di Daniele Celestino. Non vende servizi, non profila gli utenti e non archivia dati personali su database proprietari. Tutti i font (Archivo, Lora) e gli script di interfaccia sono ospitati in locale senza caricamenti da Google Fonts o CDN esterni.',
+          'Personal portfolio of Daniele Celestino. It sells no services, performs no user profiling, and stores no personal data on proprietary databases. All fonts (Archivo, Lora) and UI libraries are self-hosted locally without Google Fonts or external CDNs.',
         ],
       },
       {
         heading: ['Hosting e infrastruttura (GitHub Pages)', 'Hosting & infrastructure (GitHub Pages)'],
         text: [
-          'Il sito statico è ospitato tramite GitHub Pages (GitHub, Inc.) sfruttando il dominio gratuito github.io. Per esigenze di sicurezza e funzionamento della rete, GitHub può registrare dati tecnici di connessione (es. indirizzo IP) nei propri log secondo la GitHub Privacy Statement.',
-          'This static website is hosted on GitHub Pages (GitHub, Inc.) using its free github.io domain. For network operation and security, GitHub may log technical connection metadata (such as IP addresses) under the GitHub Privacy Statement.',
+          'Il sito statico è ospitato tramite GitHub Pages (GitHub, Inc.) su dominio github.io. Per esigenze tecniche di rete e sicurezza, GitHub può registrare metadati di connessione (es. indirizzo IP) nei propri log secondo la [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).',
+          'This static website is hosted on GitHub Pages (GitHub, Inc.) on its github.io domain. For network operation and security, GitHub may log technical connection metadata (such as IP addresses) under the [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).',
         ],
       },
       {
         heading: ['Modulo «Scrivimi» e protezione email', 'Contact form & email protection'],
         text: [
-          'I dati inseriti nel modulo (nome, email, oggetto e messaggio) vengono trasmessi in HTTPS tramite l’API gratuita Web3Forms esclusivamente per recapitare e gestire la risposta alla tua richiesta. Non è attivo alcun captcha invasivo: la protezione si basa su campi trappola honeypot e timer anti-fretta lato client. La casella di presa visione non viene salvata né mantenuta al ricaricamento della pagina. L’indirizzo email nel footer è inoltre protetto lato client con offuscamento contro i bot.',
-          'Form details (name, email, subject, and message) are sent over HTTPS through the free Web3Forms API solely to deliver and reply to your inquiry. No intrusive captcha is used: protection relies on honeypot traps and a client-side anti-rush delay. The privacy acknowledgement box is never saved or persisted across page reloads. The footer email address is also client-obfuscated against scraper bots.',
+          'I dati inseriti nel modulo (nome, email, oggetto e messaggio) vengono trasmessi in HTTPS tramite l’API [Web3Forms](https://web3forms.com/) esclusivamente per recapitare e gestire la risposta alla tua richiesta (vedi [Web3Forms Privacy Policy](https://web3forms.com/privacy)). Non è attivo alcun captcha invasivo: la protezione usa campi honeypot e timer anti-fretta lato client, senza salvare la casella di presa visione. L’indirizzo email nel footer è inoltre offuscato lato client contro i bot.',
+          'Form details (name, email, subject, and message) are sent over HTTPS through the [Web3Forms](https://web3forms.com/) API solely to deliver and reply to your inquiry (see the [Web3Forms Privacy Policy](https://web3forms.com/privacy)). No intrusive captcha is used: protection relies on honeypot fields and a client-side anti-rush timer, and the consent check is never persisted. The footer email address is also client-obfuscated against scraper bots.',
         ],
       },
       {
@@ -139,10 +139,10 @@ export const TONE_PACKS: Record<ToneStyle, ToneCopy> = {
         ],
       },
       {
-        heading: ['Servizi e collegamenti esterni', 'Third-party services & external links'],
+        heading: ['Servizi su richiesta e collegamenti esterni', 'On-demand services & external links'],
         text: [
-          'Google Calendar viene caricato solo quando apri la finestra di prenotazione. I collegamenti esterni (LinkedIn, GitHub e siti dei progetti) richiedono conferma esplicita prima dell’uscita e seguono le rispettive informative.',
-          'Google Calendar loads only when you open the booking dialog. External links (LinkedIn, GitHub, and project sites) require explicit confirmation before leaving and follow their own privacy policies.',
+          'Google Calendar viene caricato solo su tua richiesta quando apri la finestra di prenotazione (secondo la [Google Privacy Policy](https://policies.google.com/privacy)). I collegamenti verso [LinkedIn](https://www.linkedin.com/in/celestinodaniele), GitHub e i siti dei progetti richiedono conferma esplicita prima dell’uscita.',
+          'Google Calendar loads only on request when you open the booking dialog (under the [Google Privacy Policy](https://policies.google.com/privacy)). Outbound links to [LinkedIn](https://www.linkedin.com/in/celestinodaniele), GitHub, and project sites require explicit confirmation before leaving.',
         ],
       },
       {
@@ -154,8 +154,8 @@ export const TONE_PACKS: Record<ToneStyle, ToneCopy> = {
       },
     ],
     privacyFootnote: [
-      'Nota di responsabilità, anti-abuso e GDPR: questo sito integra il servizio esterno Web3Forms (piano gratuito) e l’hosting GitHub Pages nei limiti delle rispettive infrastrutture tecniche. Il modulo applica controlli anti-abuso (honeypot non autocompilabile, attesa minima di compilazione e validazione lunghezze); l’eventuale abuso automatizzato o invio di dati non pertinenti resta sotto la responsabilità del mittente. In base al GDPR (Reg. UE 2016/679), puoi richiedere accesso o cancellazione della corrispondenza scrivendo all’indirizzo indicato nel footer.',
-      'Responsibility, anti-abuse & GDPR notice: this site integrates Web3Forms (free tier) and GitHub Pages within their respective infrastructure limits. The form enforces anti-abuse controls (non-autofillable honeypot, minimum completion delay, and input length limits); automated abuse or unsolicited data remains the sender’s responsibility. Under the GDPR (EU Reg. 2016/679), you may request access to or deletion of email correspondence via the footer address.',
+      'Nota di responsabilità, anti-abuso e GDPR: questo sito integra il servizio esterno [Web3Forms](https://web3forms.com/privacy) e l’hosting [GitHub Pages](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) nei limiti delle rispettive infrastrutture tecniche. Il modulo applica controlli anti-abuso (honeypot non autocompilabile, attesa minima di compilazione e validazione lunghezze); l’eventuale abuso automatizzato o invio di dati non pertinenti resta sotto la responsabilità del mittente. In base al GDPR (Reg. UE 2016/679), puoi richiedere accesso o cancellazione della corrispondenza scrivendo all’indirizzo indicato nel footer.',
+      'Responsibility, anti-abuse & GDPR notice: this site integrates [Web3Forms](https://web3forms.com/privacy) and [GitHub Pages](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) within their respective infrastructure limits. The form enforces anti-abuse controls (non-autofillable honeypot, minimum completion delay, and input length limits); automated abuse or unsolicited data remains the sender’s responsibility. Under the GDPR (EU Reg. 2016/679), you may request access to or deletion of email correspondence via the footer address.',
     ],
   },
 
@@ -233,22 +233,22 @@ export const TONE_PACKS: Record<ToneStyle, ToneCopy> = {
       {
         heading: ['Titolare e natura del sito', 'Data controller & site purpose'],
         text: [
-          'Sito personale informativo di Daniele Celestino. Non vende servizi, non profila gli utenti e non archivia dati personali su database proprietari.',
-          'Personal portfolio of Daniele Celestino. It sells no services, performs no user profiling, and stores no personal data on proprietary databases.',
+          'Sito personale informativo di Daniele Celestino. Non vende servizi, non profila gli utenti e non archivia dati personali su database proprietari. Tutti i font (Archivo, Lora) e gli script di interfaccia sono ospitati in locale senza caricamenti da Google Fonts o CDN esterni.',
+          'Personal portfolio of Daniele Celestino. It sells no services, performs no user profiling, and stores no personal data on proprietary databases. All fonts (Archivo, Lora) and UI libraries are self-hosted locally without Google Fonts or external CDNs.',
         ],
       },
       {
         heading: ['Hosting e infrastruttura (GitHub Pages)', 'Hosting & infrastructure (GitHub Pages)'],
         text: [
-          'Il sito statico è ospitato tramite GitHub Pages (GitHub, Inc.) sfruttando il dominio gratuito github.io. Per esigenze di sicurezza e funzionamento della rete, GitHub può registrare dati tecnici di connessione (es. indirizzo IP) nei propri log secondo la GitHub Privacy Statement.',
-          'This static website is hosted on GitHub Pages (GitHub, Inc.) using its free github.io domain. For network operation and security, GitHub may log technical connection metadata (such as IP addresses) under the GitHub Privacy Statement.',
+          'Il sito statico è ospitato tramite GitHub Pages (GitHub, Inc.) su dominio github.io. Per esigenze tecniche di rete e sicurezza, GitHub può registrare metadati di connessione (es. indirizzo IP) nei propri log secondo la [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).',
+          'This static website is hosted on GitHub Pages (GitHub, Inc.) on its github.io domain. For network operation and security, GitHub may log technical connection metadata (such as IP addresses) under the [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).',
         ],
       },
       {
         heading: ['Modulo «Mi scriva» e protezione email', 'Contact form & email protection'],
         text: [
-          'I dati inseriti nel modulo (nome, email, oggetto e messaggio) vengono trasmessi in HTTPS tramite l’API gratuita Web3Forms esclusivamente per recapitare e gestire la risposta alla Sua richiesta. Non è attivo alcun captcha invasivo: la protezione si basa su campi trappola honeypot e timer anti-fretta lato client. La casella di presa visione non viene salvata né mantenuta al ricaricamento della pagina. L’indirizzo email nel footer è inoltre protetto lato client con offuscamento contro i bot.',
-          'Form details (name, email, subject, and message) are transmitted over HTTPS through the free Web3Forms API solely to deliver and reply to your inquiry. No intrusive captcha is used: protection relies on honeypot traps and a client-side anti-rush delay. The privacy acknowledgement box is never saved or persisted across page reloads. The footer email address is also client-obfuscated against scraper bots.',
+          'I dati inseriti nel modulo (nome, email, oggetto e messaggio) vengono trasmessi in HTTPS tramite l’API [Web3Forms](https://web3forms.com/) esclusivamente per recapitare e gestire la risposta alla Sua richiesta (vedi [Web3Forms Privacy Policy](https://web3forms.com/privacy)). Non è attivo alcun captcha invasivo: la protezione usa campi honeypot e timer anti-fretta lato client, senza salvare la casella di presa visione. L’indirizzo email nel footer è inoltre offuscato lato client contro i bot.',
+          'Form details (name, email, subject, and message) are transmitted over HTTPS through the [Web3Forms](https://web3forms.com/) API solely to deliver and reply to your inquiry (see the [Web3Forms Privacy Policy](https://web3forms.com/privacy)). No intrusive captcha is used: protection relies on honeypot fields and a client-side anti-rush timer, and the consent check is never persisted. The footer email address is also client-obfuscated against scraper bots.',
         ],
       },
       {
@@ -259,10 +259,10 @@ export const TONE_PACKS: Record<ToneStyle, ToneCopy> = {
         ],
       },
       {
-        heading: ['Servizi e collegamenti esterni', 'Third-party services & external links'],
+        heading: ['Servizi su richiesta e collegamenti esterni', 'On-demand services & external links'],
         text: [
-          'Google Calendar viene caricato solo quando viene aperta la finestra di prenotazione. I collegamenti esterni (LinkedIn, GitHub e siti dei progetti) richiedono conferma esplicita prima dell’uscita e seguono le rispettive informative.',
-          'Google Calendar loads only when the booking dialog is opened. External links (LinkedIn, GitHub, and project sites) require explicit confirmation before leaving and follow their own privacy policies.',
+          'Google Calendar viene caricato solo su richiesta quando viene aperta la finestra di prenotazione (secondo la [Google Privacy Policy](https://policies.google.com/privacy)). I collegamenti verso [LinkedIn](https://www.linkedin.com/in/celestinodaniele), GitHub e i siti dei progetti richiedono conferma esplicita prima dell’uscita.',
+          'Google Calendar loads only on request when the booking dialog is opened (under the [Google Privacy Policy](https://policies.google.com/privacy)). Outbound links to [LinkedIn](https://www.linkedin.com/in/celestinodaniele), GitHub, and project sites require explicit confirmation before leaving.',
         ],
       },
       {
@@ -274,8 +274,8 @@ export const TONE_PACKS: Record<ToneStyle, ToneCopy> = {
       },
     ],
     privacyFootnote: [
-      'Nota di responsabilità, anti-abuso e GDPR: questo sito integra il servizio esterno Web3Forms (piano gratuito) e l’hosting GitHub Pages nei limiti delle rispettive infrastrutture tecniche. Il modulo applica controlli anti-abuso (honeypot non autocompilabile, attesa minima di compilazione e validazione lunghezze); l’eventuale abuso automatizzato o invio di dati non pertinenti resta sotto la responsabilità del mittente. In base al GDPR (Reg. UE 2016/679), potrà richiedere l’accesso o la cancellazione della corrispondenza scrivendo all’indirizzo indicato nel footer.',
-      'Responsibility, anti-abuse & GDPR notice: this site integrates Web3Forms (free tier) and GitHub Pages within their respective infrastructure limits. The form enforces anti-abuse controls (non-autofillable honeypot, minimum completion delay, and input length limits); automated abuse or unsolicited data remains the sender’s responsibility. Under the GDPR (EU Reg. 2016/679), you may request access to or deletion of email correspondence via the footer address.',
+      'Nota di responsabilità, anti-abuso e GDPR: questo sito integra il servizio esterno [Web3Forms](https://web3forms.com/privacy) e l’hosting [GitHub Pages](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) nei limiti delle rispettive infrastrutture tecniche. Il modulo applica controlli anti-abuso (honeypot non autocompilabile, attesa minima di compilazione e validazione lunghezze); l’eventuale abuso automatizzato o invio di dati non pertinenti resta sotto la responsabilità del mittente. In base al GDPR (Reg. UE 2016/679), potrà richiedere l’accesso o la cancellazione della corrispondenza scrivendo all’indirizzo indicato nel footer.',
+      'Responsibility, anti-abuse & GDPR notice: this site integrates [Web3Forms](https://web3forms.com/privacy) and [GitHub Pages](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) within their respective infrastructure limits. The form enforces anti-abuse controls (non-autofillable honeypot, minimum completion delay, and input length limits); automated abuse or unsolicited data remains the sender’s responsibility. Under the GDPR (EU Reg. 2016/679), you may request access to or deletion of email correspondence via the footer address.',
     ],
   },
 };

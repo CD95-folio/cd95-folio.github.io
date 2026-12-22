@@ -1,6 +1,6 @@
 import { setScrollLocked } from './motion';
 
-export type ConfirmTheme = 'site' | 'mip' | 'wf';
+export type ConfirmTheme = 'site' | 'mip' | 'wf' | 'ats';
 
 export interface ExternalConfirmOptions {
   theme: ConfirmTheme;

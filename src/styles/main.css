@@ -39,6 +39,186 @@ body.scroll-locked {
   overflow: hidden;
 }
 
+/* Hide root viewport scrollbar rectangle on desktop; floating frosted-glass scrollbar sits over content */
+html,
+body {
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.page-scrollbar {
+  position: fixed;
+  top: 6px;
+  right: 3px;
+  bottom: 6px;
+  width: 12px;
+  z-index: 8;
+  border-radius: 999px;
+  background: transparent;
+  border: 1px solid transparent;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    backdrop-filter 0.25s ease,
+    opacity 0.25s ease;
+}
+
+.page-scrollbar:hover,
+.page-scrollbar.is-dragging {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.44);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 16px rgba(21, 25, 37, 0.14);
+}
+
+.page-scrollbar.is-hidden,
+html.scroll-locked .page-scrollbar {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.page-scrollbar-thumb {
+  position: absolute;
+  top: 0;
+  right: 1px;
+  width: 7px;
+  min-height: 46px;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    rgba(21, 25, 37, 0.62) 0%,
+    rgba(49, 87, 213, 0.72) 55%,
+    rgba(195, 210, 238, 0.56) 100%
+  );
+  backdrop-filter: blur(10px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.52);
+  box-shadow:
+    0 4px 14px rgba(21, 25, 37, 0.22),
+    inset 0 1px 2px rgba(255, 255, 255, 0.58);
+  cursor: grab;
+  transition:
+    width 0.2s ease,
+    right 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.page-scrollbar:hover .page-scrollbar-thumb,
+.page-scrollbar-thumb:hover {
+  width: 8px;
+  right: 1px;
+  background: linear-gradient(
+    180deg,
+    rgba(21, 25, 37, 0.88) 0%,
+    rgba(49, 87, 213, 0.9) 62%,
+    rgba(195, 210, 238, 0.78) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 6px 18px rgba(49, 87, 213, 0.34),
+    inset 0 1px 3px rgba(255, 255, 255, 0.72);
+}
+
+.page-scrollbar.is-dragging .page-scrollbar-thumb {
+  width: 9px;
+  right: 0.5px;
+  cursor: grabbing;
+  background: linear-gradient(
+    180deg,
+    #151925 0%,
+    #3157d5 68%,
+    #c3d2ee 100%
+  );
+  border-color: rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 8px 22px rgba(49, 87, 213, 0.44),
+    inset 0 1px 4px rgba(255, 255, 255, 0.85);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .page-scrollbar {
+    display: none;
+  }
+}
+
+/* Frosted glass scrollbar inside scrollable drawers & dialogs (no gray track, no arrows) */
+#drawer::-webkit-scrollbar,
+.privacy-dlg-body::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+  background: transparent;
+}
+
+#drawer::-webkit-scrollbar-track,
+.privacy-dlg-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#drawer::-webkit-scrollbar-thumb,
+.privacy-dlg-body::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    180deg,
+    rgba(49, 87, 213, 0.68) 0%,
+    rgba(21, 25, 37, 0.76) 100%
+  );
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.48),
+    inset 0 2px 6px rgba(195, 210, 238, 0.42);
+}
+
+#drawer::-webkit-scrollbar-thumb:hover,
+.privacy-dlg-body::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(
+    180deg,
+    rgba(49, 87, 213, 0.9) 0%,
+    rgba(21, 25, 37, 0.92) 100%
+  );
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.68),
+    inset 0 2px 8px rgba(195, 210, 238, 0.55);
+}
+
+#drawer::-webkit-scrollbar-thumb:active,
+.privacy-dlg-body::-webkit-scrollbar-thumb:active {
+  background: linear-gradient(
+    180deg,
+    #3157d5 0%,
+    #151925 100%
+  );
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.82),
+    inset 0 2px 10px rgba(195, 210, 238, 0.65);
+}
+
+#drawer::-webkit-scrollbar-button,
+.privacy-dlg-body::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+@supports (-moz-appearance: none) {
+  #drawer,
+  .privacy-dlg-body {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(49, 87, 213, 0.72) transparent;
+  }
+}
+
 body {
   font: 400 1.05rem/1.55 Archivo, system-ui, -apple-system, sans-serif;
   background: var(--light);
@@ -1232,7 +1412,8 @@ textarea::placeholder {
   min-height: clamp(2.85rem, 3.8vw, 3.5rem);
 }
 
-.wf-lockup {
+.wf-lockup,
+.ats-lockup {
   gap: clamp(0.65rem, 1.3vw, 0.9rem);
 }
 
@@ -1259,6 +1440,10 @@ textarea::placeholder {
   color: #00E5FF;
 }
 
+.ats .project-badges {
+  color: var(--cobalt);
+}
+
 .project-desc {
   max-width: 46rem;
   margin-top: 0.15rem;
@@ -1277,7 +1462,7 @@ textarea::placeholder {
   }
 
   .work-track {
-    min-height: calc(100svh + 520px);
+    min-height: calc(100svh + 780px);
     overflow-anchor: none;
   }
 
@@ -1366,6 +1551,16 @@ textarea::placeholder {
 
   .work-tab[data-theme='wf']::before {
     background: #C5A059;
+  }
+
+  .work-tab[data-theme='ats'][aria-selected='true'] {
+    background: #fff;
+    color: var(--night);
+    box-shadow: inset 4px 0 0 rgba(49, 87, 213, 0.28);
+  }
+
+  .work-tab[data-theme='ats']::before {
+    background: var(--cobalt);
   }
 
   .work-tab[aria-selected='true']::before {
@@ -1513,6 +1708,52 @@ textarea::placeholder {
   background: #C5A059;
   border-color: #C5A059;
   color: #080C12;
+}
+
+/* CV Studio ATS — A4 sheet & Cobalt identity */
+.ats {
+  background: #ffffff;
+  color: var(--night);
+  border: 1px solid rgba(21, 25, 37, 0.12);
+  border-top: 4px solid var(--cobalt);
+  box-shadow: 0 18px 42px -26px rgba(21, 25, 37, 0.24);
+}
+
+.ats h3 {
+  color: var(--night);
+}
+
+.ats .logo {
+  width: clamp(2.85rem, 3.8vw, 3.5rem);
+  height: clamp(2.85rem, 3.8vw, 3.5rem);
+  border-radius: 0.72rem;
+  flex: none;
+  display: block;
+}
+
+.ats p {
+  color: #2f3749;
+}
+
+.ats .btn {
+  border-color: rgba(21, 25, 37, 0.28);
+  color: var(--night);
+}
+
+.ats .btn:hover {
+  border-color: var(--cobalt);
+  background: rgba(49, 87, 213, 0.08);
+}
+
+.ats .btn.main {
+  background: var(--cobalt);
+  border-color: var(--cobalt);
+  color: #fff;
+}
+
+.ats .btn.main:hover {
+  background: #2445b5;
+  border-color: #2445b5;
 }
 
 /* Footer */
@@ -1837,6 +2078,49 @@ dialog#dlg #newtab:hover {
   border-left: 3px solid #C5A059;
 }
 
+#drawer[data-theme='wf']::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#drawer[data-theme='wf']::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    180deg,
+    rgba(0, 229, 255, 0.58) 0%,
+    rgba(197, 160, 89, 0.75) 100%
+  );
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.38);
+}
+
+#drawer[data-theme='wf']::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(
+    180deg,
+    rgba(0, 229, 255, 0.85) 0%,
+    rgba(197, 160, 89, 0.92) 100%
+  );
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.58);
+}
+
+#drawer[data-theme='wf']::-webkit-scrollbar-thumb:active {
+  background: linear-gradient(
+    180deg,
+    #00e5ff 0%,
+    #c5a059 100%
+  );
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.78);
+}
+
+#drawer[data-theme='ats'] {
+  background: #ffffff;
+  color: var(--night);
+  border-top: 4px solid var(--cobalt);
+}
+
 #doc {
   overflow-wrap: break-word;
 }
@@ -1860,7 +2144,8 @@ dialog#dlg #newtab:hover {
   flex: none;
 }
 
-.doc-brand-wf {
+.doc-brand-wf,
+.doc-brand-ats {
   width: 3rem;
   height: 3rem;
   border-radius: 0.7rem;
@@ -1950,6 +2235,48 @@ dialog#dlg #newtab:hover {
   background: rgba(197, 160, 89, 0.18);
   border: 1px solid rgba(197, 160, 89, 0.48);
   color: #C5A059;
+}
+
+#drawer[data-theme='ats'] .doc-brand {
+  border-bottom-color: rgba(49, 87, 213, 0.16);
+}
+
+#drawer[data-theme='ats'] .doc-brand h2 {
+  color: var(--night);
+}
+
+#drawer[data-theme='ats'] #dx {
+  border-color: rgba(21, 25, 37, 0.3);
+  color: var(--night);
+}
+
+#drawer[data-theme='ats'] #dx:hover {
+  border-color: var(--cobalt);
+  background: rgba(49, 87, 213, 0.08);
+}
+
+#drawer[data-theme='ats'] .doc-group-title {
+  color: var(--cobalt);
+}
+
+#drawer[data-theme='ats'] .doc-item-btn {
+  background: #f8fafc;
+  border-color: rgba(49, 87, 213, 0.22);
+  color: var(--night);
+}
+
+#drawer[data-theme='ats'] .doc-item-btn:hover {
+  border-color: var(--cobalt);
+  background: rgba(49, 87, 213, 0.08);
+}
+
+#drawer[data-theme='ats'] .doc-item-meta {
+  color: #475569;
+}
+
+#drawer[data-theme='ats'] .doc-format {
+  background: rgba(49, 87, 213, 0.12);
+  color: var(--cobalt);
 }
 
 .doc-group-title {
@@ -2160,6 +2487,17 @@ dialog.doc-confirm.privacy-dlg {
   color: #4b5563;
   padding-top: 0.65rem;
   border-top: 1px solid rgba(21, 25, 37, 0.14);
+}
+
+.privacy-link {
+  color: var(--cobalt);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.privacy-link:hover {
+  color: #1e3fa8;
 }
 
 dialog.dino-dlg,
@@ -2465,6 +2803,37 @@ dialog.doc-confirm[data-theme='wf'] .doc-confirm-go {
   background: #C5A059;
   border-color: #C5A059;
   color: #080C12;
+}
+
+dialog.doc-confirm[data-theme='ats'] {
+  background: #ffffff;
+  color: var(--night);
+  border-top: 4px solid var(--cobalt);
+}
+
+dialog.doc-confirm[data-theme='ats'] .doc-confirm-msg {
+  color: #2f3749;
+}
+
+dialog.doc-confirm[data-theme='ats'] .doc-confirm-cancel {
+  border-color: rgba(21, 25, 37, 0.3);
+  color: var(--night);
+}
+
+dialog.doc-confirm[data-theme='ats'] .doc-confirm-cancel:hover {
+  border-color: var(--cobalt);
+  background: rgba(49, 87, 213, 0.08);
+}
+
+dialog.doc-confirm[data-theme='ats'] .doc-confirm-go {
+  background: var(--cobalt);
+  border-color: var(--cobalt);
+  color: #fff;
+}
+
+dialog.doc-confirm[data-theme='ats'] .doc-confirm-go:hover {
+  background: #2445b5;
+  border-color: #2445b5;
 }
 
 @media (max-width: 680px) {

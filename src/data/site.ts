@@ -293,6 +293,74 @@ export const SITE: SiteData = {
         },
       ],
     },
+    {
+      id: 'ats',
+      name: 'CV Studio ATS',
+      url: 'https://cd95-folio.github.io/cv-studio-ats/',
+      repo: 'https://github.com/CD95-folio/cv-studio-ats',
+      badges: [
+        'React · TypeScript · PWA Offline · Stampa A4 / Export HTML',
+        'React · TypeScript · Offline PWA · A4 Print / HTML Export',
+      ],
+      text: [
+        'Editor statico client-side per comporre e stampare CV A4 e Cover Letter compatibili ATS: modifica diretta sul foglio, foto locale, prompt AI pronto e download HTML autonomo, senza server né tracciamento.',
+        'Client-side static editor to build and print ATS-compatible A4 resumes and cover letters: direct on-page editing, local photo upload, ready-to-use AI prompt and standalone HTML export, with zero servers or tracking.',
+      ],
+      dir: 'docs/',
+      docs: [
+        {
+          file: 'PROTOCOLLO_AI_E_INCIDENTI.md',
+          title: ['Protocollo AI e incidenti', 'AI protocol and incidents'],
+          format: 'MD',
+          featured: true,
+          meta: ['Regole operative e casi risolti', 'Operating rules & solved cases'],
+        },
+        {
+          file: 'BLUEPRINT_STILE_E_UI.md',
+          title: ['Stile e architettura UI', 'Style and UI architecture'],
+          format: 'MD',
+          featured: true,
+          meta: ['Layout A4, modali e token visivi', 'A4 layout, modals & visual tokens'],
+        },
+        {
+          file: 'MAPPA_TECNICA_E_PIPELINE.md',
+          title: ['Mappa tecnica e pipeline', 'Technical map and pipeline'],
+          format: 'MD',
+          featured: true,
+          meta: ['Flusso client-side, PWA ed export', 'Client-side flow, PWA & export'],
+        },
+        {
+          file: 'GUIDA_BRAND_E_ASSET.md',
+          title: ['Brand e asset', 'Brand and assets'],
+          format: 'MD',
+        },
+        {
+          file: 'MAPPA_FILE_E_CONFINI.md',
+          title: ['Mappa file e confini', 'File map and boundaries'],
+          format: 'MD',
+        },
+        {
+          file: 'DIARIO_STATO_E_DECISIONI.md',
+          title: ['Diario e decisioni', 'Diary and decisions'],
+          format: 'MD',
+        },
+        {
+          file: 'CHECKLIST_QUALITA_E_RILASCIO.md',
+          title: ['Checklist di rilascio', 'Release checklist'],
+          format: 'MD',
+        },
+        {
+          file: 'ROADMAP_E_INTEGRAZIONI.md',
+          title: ['Roadmap e integrazioni', 'Roadmap and integrations'],
+          format: 'MD',
+        },
+        {
+          file: 'CHANGELOG.md',
+          title: ['Changelog', 'Changelog'],
+          format: 'MD',
+        },
+      ],
+    },
   ],
 };
 
